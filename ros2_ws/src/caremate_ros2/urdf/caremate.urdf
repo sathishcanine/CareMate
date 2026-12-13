@@ -1,0 +1,105 @@
+<?xml version="1.0"?>
+<!-- Stylised CareMate for RViz — inspired by product layout: base, open shelves, tablet head. -->
+<robot name="caremate">
+  <material name="sage"><color rgba="0.72 0.78 0.68 1"/></material>
+  <material name="sage_dark"><color rgba="0.55 0.62 0.50 1"/></material>
+  <material name="white"><color rgba="0.97 0.98 0.99 1"/></material>
+  <material name="screen_blue"><color rgba="0.35 0.72 0.95 0.95"/></material>
+  <material name="sos_red"><color rgba="0.85 0.22 0.20 1"/></material>
+  <material name="lidar_black"><color rgba="0.12 0.12 0.14 1"/></material>
+
+  <!-- Mobile base (wheeled platform + front LED strip) -->
+  <link name="base_link">
+    <visual name="base_body">
+      <geometry><cylinder radius="0.24" length="0.14"/></geometry>
+      <origin xyz="0 0 0.07"/>
+      <material name="sage"/>
+    </visual>
+    <visual name="base_skirt">
+      <geometry><cylinder radius="0.26" length="0.04"/></geometry>
+      <origin xyz="0 0 0.02"/>
+      <material name="sage_dark"/>
+    </visual>
+    <visual name="led_strip">
+      <geometry><box size="0.30 0.02 0.01"/></geometry>
+      <origin xyz="0.12 0 0.10"/>
+      <material name="white"/>
+    </visual>
+    <visual name="lidar_puck">
+      <geometry><cylinder radius="0.045" length="0.025"/></geometry>
+      <origin xyz="0.10 0 0.135"/>
+      <material name="lidar_black"/>
+    </visual>
+  </link>
+
+  <!-- LiDAR scan frame — 25 cm above floor (assignment spec) -->
+  <link name="laser_link"/>
+  <joint name="base_to_laser" type="fixed">
+    <parent link="base_link"/><child link="laser_link"/>
+    <origin xyz="0 0 0.25" rpy="0 0 0"/>
+  </joint>
+
+  <!-- White tower with two open shelf tiers -->
+  <link name="body_link">
+    <visual name="tower">
+      <geometry><box size="0.38 0.28 0.72"/></geometry>
+      <origin xyz="0 0 0.50"/>
+      <material name="white"/>
+    </visual>
+    <visual name="shelf_upper">
+      <geometry><box size="0.34 0.24 0.02"/></geometry>
+      <origin xyz="0 0 0.62"/>
+      <material name="white"/>
+    </visual>
+    <visual name="shelf_lower">
+      <geometry><box size="0.34 0.24 0.02"/></geometry>
+      <origin xyz="0 0 0.40"/>
+      <material name="white"/>
+    </visual>
+    <visual name="sos_button">
+      <geometry><cylinder radius="0.035" length="0.015"/></geometry>
+      <origin xyz="-0.12 0.145 0.68" rpy="1.57 0 0"/>
+      <material name="sos_red"/>
+    </visual>
+  </link>
+  <joint name="base_to_body" type="fixed">
+    <parent link="base_link"/><child link="body_link"/>
+    <origin xyz="0 0 0.14" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Tablet "face" head -->
+  <link name="head_link">
+    <visual name="head_housing">
+      <geometry><box size="0.30 0.08 0.22"/></geometry>
+      <origin xyz="0 0 0.96"/>
+      <material name="white"/>
+    </visual>
+    <visual name="display">
+      <geometry><box size="0.22 0.01 0.16"/></geometry>
+      <origin xyz="0.12 0 0.96"/>
+      <material name="screen_blue"/>
+    </visual>
+    <visual name="camera_bar">
+      <geometry><box size="0.08 0.02 0.02"/></geometry>
+      <origin xyz="0 0.05 1.06"/>
+      <material name="lidar_black"/>
+    </visual>
+  </link>
+  <joint name="body_to_head" type="fixed">
+    <parent link="body_link"/><child link="head_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Small tray lip (medication delivery) -->
+  <link name="tray_link">
+    <visual>
+      <geometry><box size="0.20 0.18 0.02"/></geometry>
+      <origin xyz="0.14 0 0.52"/>
+      <material name="white"/>
+    </visual>
+  </link>
+  <joint name="body_to_tray" type="fixed">
+    <parent link="body_link"/><child link="tray_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+</robot>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>CareMate ROS 2 — AIML ZG528 Assignment 1 Part A</title>
+<style>
+@page { size: A4; margin: 10mm 12mm 9mm 12mm; }
+body { font-family: Georgia, serif; font-size: 8.05pt; line-height: 1.22; color: #191919; margin: 0; }
+h1 { font-family: Helvetica, sans-serif; font-size: 12pt; margin: 0 0 1mm 0; }
+h2 { font-family: Helvetica, sans-serif; font-size: 9.4pt; margin: 2.2mm 0 1mm 0;
+     border-bottom: 0.5pt solid #bbb; padding-bottom: 0.5mm; }
+h3 { font-family: Helvetica, sans-serif; font-size: 8.5pt; margin: 1.5mm 0 0.6mm 0; }
+p { margin: 0 0 1.1mm 0; text-align: justify; }
+table { border-collapse: collapse; width: 100%; font-size: 7.4pt; margin: 0.6mm 0 1.2mm 0; }
+th { text-align: left; background: #f2f4f7; border-bottom: 0.6pt solid #999; padding: 0.6mm 1mm; }
+td { border-bottom: 0.4pt solid #ddd; padding: 0.6mm 1mm; vertical-align: top; }
+td.n { text-align: right; }
+.head { border-bottom: 1.2pt solid #191919; padding-bottom: 1mm; margin-bottom: 1.4mm; }
+.head .sub { font-family: Helvetica, sans-serif; font-size: 7.3pt; color: #555; }
+figure { margin: 0.8mm 0 1.2mm 0; page-break-inside: avoid; text-align: center; }
+figure img { width: 100%; }
+figcaption { font-family: Helvetica, sans-serif; font-size: 6.7pt; color: #555; text-align: left; }
+.row { display: flex; gap: 3mm; }
+.c55 { width: 55%; } .c45 { width: 45%; } .c50 { width: 50%; } .c48 { width: 48%; } .c52 { width: 52%; }
+.page-break { page-break-before: always; }
+.small { font-size: 7pt; color: #555; }
+.key { font-family: Helvetica, sans-serif; font-weight: bold; }
+</style></head>
+<body>
+<div class="head">
+<h1>CareMate — Autonomous Personal Assistant Robot (ROS 2)</h1>
+<div class="sub">BITS Pilani WILP · AIML ZG528 · Assignment 1 Part A · Modules 1–2<br>
+Environment: homes and assisted-living · Users: elderly living independently<br>
+<b>Pairing: M2 odometry + S2 likelihood field · Tools: ROS 2 Jazzy, RViz, Python nodes</b></div>
+</div>
+<table>
+<tr><th>BITS ID</th><th>Name</th><th>BITS ID</th><th>Name</th></tr>
+<tr><td>2025aa05040</td><td>Sridhar S</td><td>2025aa05411</td><td>Pulivarthi Hima Pavan</td></tr>
+<tr><td>2025aa05322</td><td>Finley Saxon Lobo H.</td><td>2025aa05589</td><td>Rayasam Aditya</td></tr>
+<tr><td>2025aa05083</td><td>Satish Kumar R</td><td colspan="2" class="small">All members contributed.</td></tr>
+</table>
+
+<h2>1. Robot System Description</h2>
+<div class="row">
+<div class="c55">
+<h3>1(a) Type, function, environment</h3>
+<p><span class="key">Type.</span> CareMate is a differential-drive indoor service robot (0.42 m footprint,
+1.15 m mast, 2 kg tray, 0.6 m/s max speed, 0.25 m/s near people). No manipulator arm: tray and cup
+holder only, to limit risk around frail users.</p>
+<p><span class="key">Function.</span> Timed <b>medication-and-water round</b>: dock → living area → kitchen
+→ resident recliner → dock, with spoken reminder and dose check. Secondary: night escort, fall alert,
+carer video link.</p>
+<p><span class="key">Environment.</span> Modelled 9 m × 7 m assisted-living flat (Fig. 1). Furniture moves,
+walking aids appear in paths, pile rug causes slip, glass/mirror cause LiDAR dropouts, no GNSS, low light at night.</p>
+<h3>1(b) Sensors</h3>
+<table>
+<tr><th>Class</th><th>Sensor</th><th>Justification</th></tr>
+<tr><td>Proprio.</td><td>Wheel encoders</td><td>Yield (δ<sub>rot1</sub>, δ<sub>trans</sub>, δ<sub>rot2</sub>) for M2; work in darkness and when the LiDAR is blocked by a person.</td></tr>
+<tr><td>Proprio.</td><td>IMU</td><td>Detects rug slip (gyro vs encoders); tilt/collision when a resident leans on the mast.</td></tr>
+<tr><td>Extero.</td><td>2-D LiDAR (25 cm)</td><td>Feeds S2; scans chair/walker legs; works on night bathroom trips.</td></tr>
+<tr><td>Extero.</td><td>RGB-D camera</td><td>People, spills, glass; depth for a recommended dynamic-obstacle layer.</td></tr>
+</table>
+</div>
+<div class="c45">
+<figure><img src="figures/fig1_map_route.png" alt="map">
+<figcaption><b>Fig. 1</b> Stored map and 14.34 m medication route.</figcaption></figure>
+</div>
+</div>
+
+<div class="page-break"></div>
+<h2>2. Motion Model Implementation</h2>
+<h3>2(a) M2 + S2 — justification</h3>
+<p><span class="key">Motion (M2).</span> CareMate rarely executes a constant commanded velocity: it stops for
+residents, replans, and slows near the recliner. Encoders report <i>executed</i> motion, so M2 fits better
+than M1. We model hard floor vs living-room rug (higher α and 3% systematic slip outside α).</p>
+<p><span class="key">Sensor (S2).</span> Small cluttered flat (mean free distance 0.39 m to nearest mapped obstacle).
+Likelihood field = smooth pose scoring + table lookup (≈73× faster than beam model in our run, Fig. 6) +
+z<sub>rand</sub> floor per beam.</p>
+<p><span class="key">Failure.</span> S2 ignores occlusion: unmapped clutter (rollator, chair, resident) shortens beams;
+the filter can stay confident but wrong (Fig. 7). Glass drops 9+ beams every scan. <i>Recommended:</i> beam rejection,
+RGB-D dynamic layer, IMU slip scaling, agreement threshold → slow down.</p>
+<p><span class="key">Discarded M1+S1.</span> M1 mismatched; S1 beam model implemented for comparison — 73× slower,
+rougher surface; slightly better clutter robustness (−0.035 vs −0.126 nats/beam) thanks to p<sub>short</sub>.</p>
+<figure><img src="figures/fig6_surface_comparison.png" alt="surfaces">
+<figcaption><b>Fig. 6</b> Log-likelihood over pose: S2 smooth single peak; S1 speckled, two peaks.</figcaption></figure>
+
+<h3>2(b) Uncertainty and dual-scenario scan</h3>
+<div class="row">
+<div class="c50">
+<p>400 particles, M2 along the route (seed 528): final dead-reckoning error
+<b>0.245 m mean / 0.474 m p95</b> (1.7% of distance) — too large for tray hand-over without S2 correction.
+Rug interval shaded in Fig. 3.</p>
+<figure><img src="figures/fig2_motion_dispersion.png" alt="dispersion">
+<figcaption><b>Fig. 2</b> Sampled M2 trajectories.</figcaption></figure>
+</div>
+<div class="c50">
+<figure><img src="figures/fig3_error_growth.png" alt="error">
+<figcaption><b>Fig. 3</b> Error vs distance.</figcaption></figure>
+<p class="small"><b>Scenarios</b> at the same pose in the living room: <b>A</b> world = stored map;
+<b>B</b> adds four unmapped objects (rollator, basket, chair, resident).</p>
+</div>
+</div>
+<figure><img src="figures/fig4_scan_scenarios.png" alt="scans" style="width:92%">
+<figcaption><b>Fig. 4</b> One LiDAR scan under A and B.</figcaption></figure>
+
+<div class="page-break"></div>
+<div class="row">
+<div class="c48">
+<figure><img src="figures/fig5_per_beam.png" alt="beams">
+<figcaption><b>Fig. 5</b> 37 beams collapse under B; others unchanged.</figcaption></figure>
+<table>
+<tr><th>Metric</th><th class="n">A</th><th class="n">B</th></tr>
+<tr><td>Beams scored</td><td class="n">180</td><td class="n">180</td></tr>
+<tr><td>Corrupted beams</td><td class="n">0</td><td class="n">37</td></tr>
+<tr><td>Agreement p/p<sub>max</sub></td><td class="n">0.991</td><td class="n">0.789</td></tr>
+<tr><td>Mean log p / beam</td><td class="n">+0.869</td><td class="n">−0.126</td></tr>
+<tr><td>MCL pose error</td><td class="n">2.9 cm</td><td class="n">6.5 cm</td></tr>
+<tr><td>N<sub>eff</sub></td><td class="n">30</td><td class="n">43</td></tr>
+</table>
+<p>The local drop in agreement matches §2(a): damage is beam-local; N<sub>eff</sub> rises because corrupted
+beams flatten weights; accuracy worsens while spread looks healthy — wrong but confident.</p>
+</div>
+<div class="c52">
+<figure><img src="figures/fig7_particle_weighting.png" alt="pf">
+<figcaption><b>Fig. 7</b> Same prior weighted by scan A vs B.</figcaption></figure>
+<p class="small"><b>ROS 2 demo.</b> Package <code>caremate_ros2</code> publishes <code>/map</code>, <code>/scan</code>,
+<code>/particles</code>, <code>/caremate/scan_eval</code>. Launch: <code>ros2 launch caremate_ros2 caremate_assignment.launch.py</code>.
+Append an RViz screenshot from the BITS Jazzy VM here before submission.</p>
+<p class="small"><i>RViz screenshot placeholder — Fig. 8 (add after lab run).</i></p>
+</div>
+</div>
+
+<h2>3. Workplace Evaluation</h2>
+<p>On <b>performance</b>, M2+S2 holds pose to about 3 cm with a clean scan and 6.5 cm with daily clutter,
+on one CPU budget because S2 avoids ray casting. On <b>safety</b>, a 20% agreement drop is visible in one scan,
+so CareMate can slow, re-scan, and log the event for ISO 13482 care-robot risk records; RGB-D exclusion and bumpers
+remain required for unmapped people. On <b>productivity</b>, reliable sub-10 cm delivery lets one carer supervise
+many flats; agreement and slip logs flag rearranged rooms early. CareMate does not replace carers — it handles routine
+rounds so attention goes to residents who need judgement.</p>
+
+<p class="small"><b>Reproducibility.</b> Notebook <code>CareMate_Assignment1_PartA.ipynb</code>;
+<code>scripts/generate_assignment_outputs.py</code>; ROS nodes in <code>ros2_ws</code>; seed 528 →
+<code>report/results.json</code>. Thrun et al., <i>Probabilistic Robotics</i> Tables 5.6 & 6.3.</p>
+</body></html>

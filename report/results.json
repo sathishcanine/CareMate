@@ -1,0 +1,34 @@
+{
+  "pairing": "M2 odometry + S2 likelihood field (ROS 2 + RViz)",
+  "round_length_m": 14.34,
+  "odometry": {
+    "mean_err_m": 0.245,
+    "p95_err_m": 0.474,
+    "pct_of_distance": 1.71
+  },
+  "likelihood_field": {
+    "A_agreement": 0.991,
+    "B_agreement": 0.789,
+    "A_mean_logp": 0.869,
+    "B_mean_logp": -0.126,
+    "corrupted_beams": 37,
+    "beams_scored": 180
+  },
+  "beam_model": {
+    "A_mean_logp": 0.699,
+    "B_mean_logp": -0.035,
+    "lf_ms": 2.3,
+    "beam_ms": 151.2,
+    "slowdown_x": 66.0
+  },
+  "particle_filter": {
+    "A": {
+      "ess": 29.7,
+      "err_cm": 2.9
+    },
+    "B": {
+      "ess": 42.8,
+      "err_cm": 6.5
+    }
+  }
+}

@@ -1,0 +1,76 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid
+      Enabled: false
+    - Class: rviz_default_plugins/Map
+      Name: StoredMap
+      Enabled: true
+      Alpha: 0.12
+      Topic:
+        Value: /map
+    - Class: rviz_default_plugins/Map
+      Name: WorldMap
+      Enabled: false
+      Topic:
+        Value: /world_map
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Scene3D
+      Enabled: true
+      Topic:
+        Value: /caremate/scene_3d
+    - Class: rviz_default_plugins/MarkerArray
+      Name: RouteMarkers
+      Enabled: true
+      Topic:
+        Value: /caremate/route_markers
+    - Class: rviz_default_plugins/RobotModel
+      Name: RobotModel
+      Enabled: true
+    - Class: rviz_default_plugins/LaserScan
+      Name: LaserScan
+      Enabled: true
+      Topic:
+        Value: /scan
+      Size (m): 0.035
+      Style: Flat Squares
+      Color Transformer: FlatColor
+      Color: 120; 200; 255
+      Alpha: 0.85
+    - Class: rviz_default_plugins/Marker
+      Name: ParticleSpheres
+      Enabled: true
+      Topic:
+        Value: /caremate/particle_markers
+    - Class: rviz_default_plugins/PoseArray
+      Name: ParticlesArrows
+      Enabled: false
+      Topic:
+        Value: /particles
+    - Class: rviz_default_plugins/TF
+      Name: TF
+      Enabled: true
+      Show Names: false
+      Frame Timeout: 15
+  Global Options:
+    Fixed Frame: map
+    Background Color: 48; 52; 58
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 14
+      Focal Point:
+        X: 4.5
+        Y: 3.2
+        Z: 0.8
+      Pitch: 0.55
+      Yaw: 0.75
+  Value: true
+Window Name: CareMate
