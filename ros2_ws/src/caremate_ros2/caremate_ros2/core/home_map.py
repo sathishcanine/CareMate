@@ -12,8 +12,8 @@ import numpy as np
 
 Rect = Tuple[float, float, float, float]          # x0, y0, x1, y1 in metres
 
-WIDTH_M, HEIGHT_M, RES = 9.0, 7.0, 0.05
-WALL = 0.10
+WIDTH_M, HEIGHT_M, RES = 13.0, 10.0, 0.05
+WALL = 0.12
 ROBOT_RADIUS = 0.22
 
 # Extruded RViz geometry (metres)
@@ -21,80 +21,89 @@ WALL_HEIGHT = 2.45
 FURNITURE_HEIGHT = 0.78
 CLUTTER_HEIGHT = 0.92
 
-# Shell walls (match ``_build_static``). Partition is split around the two doorways.
+# Living room is south of y = 6. Private rooms are north of it.
+# Bedroom door and bathroom door are each 2.0 m wide.
+_SPLIT_Y = 6.00
 STRUCTURAL_WALLS: Dict[str, Rect] = {
     "outer_south": (0.0, 0.0, WIDTH_M, WALL),
     "outer_north": (0.0, HEIGHT_M - WALL, WIDTH_M, HEIGHT_M),
     "outer_west":  (0.0, 0.0, WALL, HEIGHT_M),
     "outer_east":  (WIDTH_M - WALL, 0.0, WIDTH_M, HEIGHT_M),
-    "partition_west":     (0.0, 4.20, 1.00, 4.20 + WALL),   # left of bedroom door
-    "partition_mid":      (1.90, 4.20, 6.20, 4.20 + WALL),  # between doors
-    "partition_east":     (7.00, 4.20, WIDTH_M, 4.20 + WALL),
-    "bed_bath": (5.00, 4.30, 5.00 + WALL, HEIGHT_M),
+    "partition_west": (0.0, _SPLIT_Y, 2.00, _SPLIT_Y + WALL),
+    "partition_mid":  (4.00, _SPLIT_Y, 8.80, _SPLIT_Y + WALL),
+    "partition_east": (10.80, _SPLIT_Y, WIDTH_M, _SPLIT_Y + WALL),
+    "bed_bath": (6.90, _SPLIT_Y + WALL, 6.90 + WALL, HEIGHT_M),
 }
 
-# Openings in the living/bedroom partition (x0, y0, x1, y1)
+# Openings in the living/private partition (x0, y0, x1, y1). Width 2.0 m.
 DOORWAYS: Dict[str, Rect] = {
-    "bedroom door":  (1.00, 4.20, 1.90, 4.20 + WALL),
-    "bathroom door": (6.20, 4.20, 7.00, 4.20 + WALL),
+    "bedroom door":  (2.00, _SPLIT_Y, 4.00, _SPLIT_Y + WALL),
+    "bathroom door": (8.80, _SPLIT_Y, 10.80, _SPLIT_Y + WALL),
 }
 DOOR_LINTEL_Z0 = 2.05          # opening height ~2.05 m, lintel above that
 
 FURNITURE: Dict[str, Rect] = {
-    "sofa":            (0.30, 0.30, 2.40, 1.05),
-    "coffee table":    (0.95, 1.70, 1.95, 2.25),
-    "recliner":        (3.15, 0.30, 3.95, 1.05),
-    "side table":      (4.15, 0.30, 4.60, 0.70),
-    "kitchen half-wall": (6.00, 0.00, 6.10, 1.90),
-    "kitchen counter": (8.25, 0.40, 8.90, 3.20),
-    "fridge":          (7.10, 0.10, 7.80, 0.70),
-    "bed":             (0.30, 5.00, 2.30, 6.90),
-    "bedside cabinet": (2.45, 6.40, 2.90, 6.90),
-    "wardrobe":        (3.60, 6.45, 4.90, 6.90),
-    "washbasin":       (7.70, 6.40, 8.40, 6.90),
-    "toilet":          (5.40, 6.30, 5.90, 6.90),
-    "shoe rack":       (8.40, 3.60, 8.90, 4.10),
+    "sofa":            (0.30, 0.35, 2.30, 1.25),
+    "coffee table":    (0.70, 2.70, 1.70, 3.40),
+    "recliner":        (4.10, 0.30, 5.20, 1.20),
+    "side table":      (5.40, 0.30, 6.00, 0.85),
+    "kitchen half-wall": (8.50, 0.00, 8.65, 1.40),
+    "kitchen counter": (12.15, 0.50, 12.85, 4.40),
+    "fridge":          (11.20, 0.30, 12.05, 1.10),
+    "bed":             (0.35, 7.75, 2.05, 9.70),
+    "bedside cabinet": (2.20, 9.15, 2.80, 9.70),
+    "wardrobe":        (4.20, 9.15, 6.50, 9.75),
+    "washbasin":       (11.20, 9.10, 12.50, 9.75),
+    "toilet":          (7.30, 9.00, 8.10, 9.75),
+    "shoe rack":       (12.15, 5.15, 12.85, 5.80),
 }
 
 # Unmapped objects that appear in the obstructed scenario. None of them are faults.
 CLUTTER: Dict[str, Rect] = {
-    "rollator (parked)":      (4.75, 1.20, 5.15, 1.60),
-    "laundry basket":         (5.30, 3.55, 5.70, 3.95),
-    "dining chair (moved)":   (6.30, 2.95, 6.70, 3.35),
-    "resident standing":      (6.40, 3.45, 6.80, 3.80),
+    "rollator (parked)":      (5.70, 2.45, 6.20, 2.95),
+    "laundry basket":         (8.90, 2.40, 9.40, 2.90),
+    "dining chair (moved)":   (6.20, 3.90, 6.70, 4.35),
+    "resident standing":      (4.30, 3.85, 4.70, 4.25),
 }
 # Gazebo demo loop: omit clutter so the robot cannot snag. RViz still uses CLUTTER.
 GAZEBO_SKIP_CLUTTER = set(CLUTTER.keys())
 
 # Surfaces that are occupied but return no LiDAR echo (glass and mirror).
 SPECULAR: Dict[str, Rect] = {
-    "balcony glass door": (2.50, 0.00, 4.50, WALL),
-    "wardrobe mirror":    (3.60, 6.40, 4.90, 6.45),
+    "balcony glass door": (3.20, 0.00, 6.40, WALL),
+    "wardrobe mirror":    (4.30, 9.05, 6.40, 9.20),
 }
 
-RUG: Rect = (0.80, 1.30, 4.40, 3.00)               # living-room pile rug: wheel-slip regime
+RUG: Rect = (1.40, 2.50, 5.80, 4.30)               # living-room pile rug: wheel-slip regime
 
-# Morning medication round: dock -> kitchen (pills + water) -> recliner -> dock.
-WAYPOINTS: List[Tuple[str, float, float]] = [
-    ("dock",            1.45, 3.75),
-    ("living room",     4.60, 3.30),               # scan-evaluation stop
-    ("kitchen counter", 7.60, 1.60),
-    ("hallway turn",    5.20, 2.60),
-    ("recliner",        3.55, 1.60),
-    ("return",          2.60, 3.30),
-    ("dock",            1.45, 3.75),
+# One loop: living room, kitchen, bedroom, bathroom, dock.
+# The two lanes through each door stay 0.9 m apart so the line does not overlap.
+_LOOP: List[Tuple[str, float, float]] = [
+    ("dock",             2.00, 4.80),
+    ("living room",      4.80, 4.80),
+    ("hall north",       7.80, 4.60),
+    ("kitchen counter", 10.60, 3.50),
+    ("kitchen south",   10.60, 2.00),
+    ("hall south",       6.00, 2.00),
+    ("bedroom approach", 2.60, 2.00),
+    ("bedroom door",     2.60, 5.55),
+    ("bedroom",          2.60, 7.10),
+    ("bedroom east",     5.50, 7.10),
+    ("bedroom north",    5.50, 8.40),
+    ("bedroom west",     3.50, 8.40),
+    ("bedroom exit",     3.50, 5.55),
+    ("bathroom door",    9.40, 5.55),
+    ("bathroom",         9.40, 7.20),
+    ("bathroom east",   11.20, 7.20),
+    ("bathroom north",  11.20, 8.30),
+    ("bathroom west",   10.30, 8.30),
+    ("bathroom exit",   10.30, 5.55),
+    ("mid return",       7.20, 3.40),
+    ("west return",      3.60, 3.40),
+    ("dock",             2.00, 4.80),
 ]
-# Gazebo loop: north out, rounded kitchen, south back. Does not change RViz WAYPOINTS.
-GAZEBO_WAYPOINTS: List[Tuple[str, float, float]] = [
-    ("dock",            1.55, 3.40),
-    ("living room",     3.80, 3.35),
-    ("hall north",      5.40, 3.15),
-    ("kitchen counter", 6.40, 2.70),
-    ("hall south",      5.40, 2.25),
-    ("recliner",        3.60, 2.10),
-    ("west return",     2.40, 2.70),
-    ("dock",            1.55, 3.40),
-]
+WAYPOINTS = _LOOP
+GAZEBO_WAYPOINTS = _LOOP
 EVAL_WAYPOINT = "living room"
 PAUSE_AT = {"kitchen counter": 3.0, "recliner": 4.0, "living room": 2.0}   # seconds
 
@@ -129,17 +138,12 @@ class HomeMap:
         grid[max(i0, 0):min(i1, self.ny), max(j0, 0):min(j1, self.nx)] = val
 
     def _build_static(self):
-        G, W, H, t = self.stored, self.width_m, self.height_m, WALL
-        for r in [(0, 0, W, t), (0, H - t, W, H), (0, 0, t, H), (W - t, 0, W, H)]:
-            self.fill(G, r)
-        self.fill(G, (0, 4.20, W, 4.20 + t))                  # living / private-rooms partition
-        self.fill(G, (1.00, 4.20, 1.90, 4.20 + t), 0)         # bedroom door
-        self.fill(G, (6.20, 4.20, 7.00, 4.20 + t), 0)         # bathroom door
-        self.fill(G, (5.00, 4.30, 5.00 + t, H))               # bedroom / bathroom wall
+        for r in STRUCTURAL_WALLS.values():
+            self.fill(self.stored, r)
         for r in FURNITURE.values():
-            self.fill(G, r)
+            self.fill(self.stored, r)
         for r in SPECULAR.values():
-            self.fill(G, r)
+            self.fill(self.stored, r)
             self.fill(self.specular, r)
 
     # -- queries ---------------------------------------------------------------

@@ -80,7 +80,7 @@ def world_sdf(scenario: str) -> str:
         "  <plugin filename='gz-sim-sensors-system' name='gz::sim::systems::Sensors'>",
         "    <render_engine>ogre2</render_engine>",
         "  </plugin>",
-        "  <gui><camera_pose>2.8 -8.5 8.2 0 0.52 1.48</camera_pose></gui>",
+        "  <gui><camera_pose>6.5 -14.0 14.0 0 0.55 1.57</camera_pose></gui>",
         "  <light type='directional' name='sun'><pose>4 3 10 0.1 0.2 0</pose>",
         "    <diffuse>1 1 1 1</diffuse><specular>0.4 0.4 0.4 1</specular></light>",
         f"""  <model name="floor">
@@ -135,8 +135,8 @@ def world_sdf(scenario: str) -> str:
 
 
 def _assert_clearance(min_d: float = 0.40) -> None:
-    """Body radius is 0.22 m. The centreline must stay clear of walls and furniture,
-    and on the living-room side of the bedroom partition (y = 4.20)."""
+    """Body radius is 0.22 m. The centreline must stay inside the joint limits
+    and clear of walls and furniture, including inside the bedroom and bathroom."""
     from caremate_ros2.core.home_map import STRUCTURAL_WALLS  # noqa: WPS433
 
     obs = dict(STRUCTURAL_WALLS)
@@ -146,11 +146,11 @@ def _assert_clearance(min_d: float = 0.40) -> None:
     for i in range(len(GAZEBO_WAYPOINTS) - 1):
         n0, x0, y0 = GAZEBO_WAYPOINTS[i]
         n1, x1, y1 = GAZEBO_WAYPOINTS[i + 1]
-        for k in range(61):
-            t = k / 60.0
+        for k in range(81):
+            t = k / 80.0
             px, py = x0 + t * (x1 - x0), y0 + t * (y1 - y0)
-            if py > 3.70 or py < 1.70 or px < 1.05 or px > 6.85:
-                raise SystemExit(f"path leaves the living-room lane at {px:.2f},{py:.2f} ({n0}->{n1})")
+            if not (1.30 <= px <= 12.20 and 1.30 <= py <= 9.20):
+                raise SystemExit(f"path leaves the joint limits at {px:.2f},{py:.2f} ({n0}->{n1})")
             for name, (rx0, ry0, rx1, ry1) in obs.items():
                 qx = min(max(px, rx0), rx1)
                 qy = min(max(py, ry0), ry1)
@@ -160,7 +160,7 @@ def _assert_clearance(min_d: float = 0.40) -> None:
     if hit and hit[2] < min_d:
         raise SystemExit(
             f"path too close to {hit[1]} near {hit[0]} ({hit[3]:.2f},{hit[4]:.2f}): {hit[2]:.3f} m")
-    print(f"path clearance ok (min {worst:.3f} m, bedroom wall at y=4.20)")
+    print(f"path clearance ok (min {worst:.3f} m)")
 
 
 def main():

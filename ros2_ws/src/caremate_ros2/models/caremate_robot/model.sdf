@@ -18,8 +18,8 @@
       <child>x_link</child>
       <axis>
         <xyz>1 0 0</xyz>
-        <initial_position>1.55</initial_position>
-        <limit><lower>1.0</lower><upper>6.9</upper><velocity>0.5</velocity></limit>
+        <initial_position>2.00</initial_position>
+        <limit><lower>1.3</lower><upper>12.2</upper><velocity>0.5</velocity></limit>
       </axis>
     </joint>
 
@@ -35,8 +35,8 @@
       <child>y_link</child>
       <axis>
         <xyz>0 1 0</xyz>
-        <initial_position>3.40</initial_position>
-        <limit><lower>1.7</lower><upper>3.70</upper><velocity>0.5</velocity></limit>
+        <initial_position>4.80</initial_position>
+        <limit><lower>1.3</lower><upper>9.2</upper><velocity>0.5</velocity></limit>
       </axis>
     </joint>
 
@@ -95,7 +95,7 @@
               <max_angle>2.35619449</max_angle>
             </horizontal>
           </scan>
-          <range><min>0.08</min><max>8.0</max><resolution>0.01</resolution></range>
+          <range><min>0.08</min><max>16.0</max><resolution>0.01</resolution></range>
         </ray>
       </sensor>
     </link>
@@ -112,7 +112,7 @@
     <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
       <joint_name>x_joint</joint_name>
       <topic>/caremate/x</topic>
-      <initial_position>1.55</initial_position>
+      <initial_position>2.00</initial_position>
       <use_velocity_commands>true</use_velocity_commands>
       <cmd_max>0.40</cmd_max>
       <cmd_min>-0.40</cmd_min>
@@ -120,7 +120,7 @@
     <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
       <joint_name>y_joint</joint_name>
       <topic>/caremate/y</topic>
-      <initial_position>3.40</initial_position>
+      <initial_position>4.80</initial_position>
       <use_velocity_commands>true</use_velocity_commands>
       <cmd_max>0.40</cmd_max>
       <cmd_min>-0.40</cmd_min>
