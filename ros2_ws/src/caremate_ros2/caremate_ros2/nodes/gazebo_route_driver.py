@@ -6,16 +6,16 @@ from geometry_msgs.msg import Twist
 from nav_msgs.msg import Odometry
 from rclpy.node import Node
 
-from caremate_ros2.core.home_map import PAUSE_AT, WAYPOINTS
+from caremate_ros2.core.home_map import GAZEBO_WAYPOINTS, PAUSE_AT, WAYPOINTS
 from caremate_ros2.core.motion_model import wrap
 from caremate_ros2.ros_utils import quat_to_yaw, run
 
 
 def _dense_goals(step_m: float = 0.22):
     goals = []
-    for i in range(len(WAYPOINTS) - 1):
-        _n0, x0, y0 = WAYPOINTS[i]
-        n1, x1, y1 = WAYPOINTS[i + 1]
+    for i in range(len(GAZEBO_WAYPOINTS) - 1):
+        _n0, x0, y0 = GAZEBO_WAYPOINTS[i]
+        n1, x1, y1 = GAZEBO_WAYPOINTS[i + 1]
         dx, dy = x1 - x0, y1 - y0
         dist = math.hypot(dx, dy)
         nseg = max(1, int(round(dist / step_m)))

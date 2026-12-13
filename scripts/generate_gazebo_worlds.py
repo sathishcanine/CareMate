@@ -13,12 +13,13 @@ from caremate_ros2.core.home_map import (  # noqa: E402
     DOOR_LINTEL_Z0,
     DOORWAYS,
     FURNITURE,
+    GAZEBO_SKIP_CLUTTER,
+    GAZEBO_WAYPOINTS,
     HEIGHT_M,
     STRUCTURAL_WALLS,
     WALL_HEIGHT,
     FURNITURE_HEIGHT,
     CLUTTER_HEIGHT,
-    WAYPOINTS,
     WIDTH_M,
 )
 
@@ -116,16 +117,18 @@ def world_sdf(scenario: str) -> str:
     if scenario == "obstructed":
         clut = "0.90 0.42 0.15 1"
         for name, (x0, y0, x1, y1) in CLUTTER.items():
+            if name in GAZEBO_SKIP_CLUTTER:
+                continue
             safe = "".join(c if c.isalnum() or c == "_" else "_" for c in name)
             parts.append(_box(f"clutter_{safe}", x0, y0, x1, y1, CLUTTER_HEIGHT, clut))
     yellow = "0.95 0.82 0.12 1"
-    for i, (name, x, y) in enumerate(WAYPOINTS):
+    for i, (name, x, y) in enumerate(GAZEBO_WAYPOINTS):
         parts.append(_visual_marker(
             f"wp_{i}_{name.replace(' ', '_')}", x, y, 0.0,
             0.16, 0.16, 0.03, 0.03, yellow))
-    for i in range(len(WAYPOINTS) - 1):
-        _, x0, y0 = WAYPOINTS[i]
-        _, x1, y1 = WAYPOINTS[i + 1]
+    for i in range(len(GAZEBO_WAYPOINTS) - 1):
+        _, x0, y0 = GAZEBO_WAYPOINTS[i]
+        _, x1, y1 = GAZEBO_WAYPOINTS[i + 1]
         dx, dy = x1 - x0, y1 - y0
         length = math.hypot(dx, dy)
         if length < 0.05:

@@ -63,6 +63,8 @@ CLUTTER: Dict[str, Rect] = {
     "dining chair (moved)":   (6.30, 2.95, 6.70, 3.35),
     "resident standing":      (6.40, 3.80, 6.80, 4.15),
 }
+# Gazebo-only: drop the standing resident (blocks the return). RViz still uses CLUTTER.
+GAZEBO_SKIP_CLUTTER = {"resident standing"}
 
 # Surfaces that are occupied but return no LiDAR echo (glass and mirror).
 SPECULAR: Dict[str, Rect] = {
@@ -81,6 +83,18 @@ WAYPOINTS: List[Tuple[str, float, float]] = [
     ("recliner",        3.55, 1.60),
     ("return",          2.60, 3.30),
     ("dock",            1.45, 3.75),
+]
+# Gazebo polyline stays north of the kitchen half-wall so the return does not snag.
+GAZEBO_WAYPOINTS: List[Tuple[str, float, float]] = [
+    ("dock",              1.45, 3.75),
+    ("living room",       4.50, 3.15),
+    ("kitchen approach",  6.55, 2.40),
+    ("kitchen counter",   7.45, 2.25),
+    ("kitchen exit",      6.55, 2.40),
+    ("hallway turn",      5.35, 2.50),
+    ("recliner",          3.55, 1.80),
+    ("return",            2.55, 3.15),
+    ("dock",              1.45, 3.75),
 ]
 EVAL_WAYPOINT = "living room"
 PAUSE_AT = {"kitchen counter": 3.0, "recliner": 4.0, "living room": 2.0}   # seconds
