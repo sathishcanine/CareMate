@@ -52,7 +52,7 @@ def _robot_inline() -> str:
     body = m.group(0)
     body = re.sub(
         r"<pose>0 0 0\.02 0 0 0</pose>",
-        "<pose>1.50 3.55 0.02 0 0 0.0</pose>",
+        "<pose>1.55 3.40 0.02 0 0 0.0</pose>",
         body,
         count=1,
     )
@@ -141,8 +141,35 @@ def world_sdf(scenario: str) -> str:
     return "\n".join(parts)
 
 
+def _assert_clearance(min_d: float = 0.32) -> None:
+    """Fail the generator if the yellow loop clips a wall or furniture."""
+    from caremate_ros2.core.home_map import STRUCTURAL_WALLS  # noqa: WPS433
+
+    obs = dict(STRUCTURAL_WALLS)
+    obs.update(FURNITURE)
+    worst = min_d
+    hit = None
+    for i in range(len(GAZEBO_WAYPOINTS) - 1):
+        _n0, x0, y0 = GAZEBO_WAYPOINTS[i]
+        n1, x1, y1 = GAZEBO_WAYPOINTS[i + 1]
+        for name, (rx0, ry0, rx1, ry1) in obs.items():
+            d = 1e9
+            for k in range(61):
+                t = k / 60.0
+                px, py = x0 + t * (x1 - x0), y0 + t * (y1 - y0)
+                qx = min(max(px, rx0), rx1)
+                qy = min(max(py, ry0), ry1)
+                d = min(d, math.hypot(px - qx, py - qy))
+            if d < worst:
+                worst, hit = d, (n1, name, d)
+    if hit and hit[2] < min_d:
+        raise SystemExit(f"path too close to {hit[1]} near {hit[0]}: {hit[2]:.3f} m")
+    print(f"path clearance ok (min {worst:.3f} m)")
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
+    _assert_clearance()
     for s in ("clear", "obstructed"):
         path = os.path.join(OUT, f"caremate_{s}.sdf")
         with open(path, "w", encoding="utf-8") as f:

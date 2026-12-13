@@ -63,8 +63,8 @@ CLUTTER: Dict[str, Rect] = {
     "dining chair (moved)":   (6.30, 2.95, 6.70, 3.35),
     "resident standing":      (6.40, 3.80, 6.80, 4.15),
 }
-# Gazebo-only: drop objects that sit on the demo loop. RViz still uses CLUTTER.
-GAZEBO_SKIP_CLUTTER = {"resident standing", "dining chair (moved)"}
+# Gazebo demo loop: omit clutter so the robot cannot snag. RViz still uses CLUTTER.
+GAZEBO_SKIP_CLUTTER = set(CLUTTER.keys())
 
 # Surfaces that are occupied but return no LiDAR echo (glass and mirror).
 SPECULAR: Dict[str, Rect] = {
@@ -84,18 +84,21 @@ WAYPOINTS: List[Tuple[str, float, float]] = [
     ("return",          2.60, 3.30),
     ("dock",            1.45, 3.75),
 ]
-# Gazebo loop: north lane out, south lane back (~1.2 m gap). Does not change RViz WAYPOINTS.
+# Gazebo loop: north out, rounded kitchen, south back. Does not change RViz WAYPOINTS.
 GAZEBO_WAYPOINTS: List[Tuple[str, float, float]] = [
-    ("dock",              1.50, 3.55),
-    ("living room",       3.70, 3.50),
+    ("dock",              1.55, 3.40),
+    ("living room",       3.90, 3.38),
     ("hall north",        5.50, 3.12),
-    ("kitchen in",        6.70, 2.75),
-    ("kitchen counter",   7.10, 2.52),
-    ("kitchen south",     6.85, 2.28),
-    ("hall south",        5.20, 2.28),
-    ("recliner",          3.50, 1.90),
-    ("west return",       2.30, 2.70),
-    ("dock",              1.50, 3.55),
+    ("kitchen in",        6.40, 2.95),
+    ("kitchen ne",        6.95, 2.72),
+    ("kitchen counter",   7.10, 2.48),
+    ("kitchen se",        6.95, 2.32),
+    ("kitchen south",     6.40, 2.30),
+    ("hall south",        5.05, 2.30),
+    ("recliner",          3.55, 2.05),
+    ("west return",       2.50, 2.80),
+    ("dock approach",     1.75, 3.15),
+    ("dock",              1.55, 3.40),
 ]
 EVAL_WAYPOINT = "living room"
 PAUSE_AT = {"kitchen counter": 3.0, "recliner": 4.0, "living room": 2.0}   # seconds

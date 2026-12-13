@@ -35,9 +35,10 @@ def _setup(context, *args, **kwargs):
                 "/tf@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V",
             ],
         ),
-        Node(package="caremate_ros2", executable="caremate_gazebo_driver", output="screen"),
+        Node(package="caremate_ros2", executable="caremate_gazebo_driver", output="screen",
+             parameters=[{"use_sim_time": True}]),
         Node(package="caremate_ros2", executable="caremate_gazebo_scan_logger", output="screen",
-             parameters=[{"scenario": scenario}]),
+             parameters=[{"scenario": scenario, "use_sim_time": True}]),
         Node(
             package="tf2_ros",
             executable="static_transform_publisher",
