@@ -1,0 +1,347 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+<world name="caremate_obstructed">
+  <plugin filename='gz-sim-physics-system' name='gz::sim::systems::Physics'/>
+  <plugin filename='gz-sim-user-commands-system' name='gz::sim::systems::UserCommands'/>
+  <plugin filename='gz-sim-scene-broadcaster-system' name='gz::sim::systems::SceneBroadcaster'/>
+  <plugin filename='gz-sim-sensors-system' name='gz::sim::systems::Sensors'>
+    <render_engine>ogre2</render_engine>
+  </plugin>
+  <light type='directional' name='sun'><pose>4 3 10 0.1 0.2 0</pose>
+    <diffuse>1 1 1 1</diffuse><specular>0.4 0.4 0.4 1</specular></light>
+  <model name="floor">
+    <static>true</static>
+    <pose>4.500 3.500 0 0 0 0</pose>
+    <link name="link">
+      <collision name="c"><geometry><box><size>9.0 7.0 0.04</size></box></geometry></collision>
+      <visual name="v"><pose>0 0 -0.02 0 0 0</pose>
+        <geometry><box><size>9.0 7.0 0.04</size></box></geometry>
+        <material><ambient>0.93 0.91 0.88 1</ambient><diffuse>0.93 0.91 0.88 1</diffuse></material>
+      </visual>
+    </link>
+  </model>
+    <model name="wall_outer_south">
+      <static>true</static>
+      <pose>4.5000 0.0500 1.2250 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>9.0000 0.1000 2.4500</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>9.0000 0.1000 2.4500</size></box></geometry>
+          <material><ambient>0.82 0.84 0.86 1</ambient><diffuse>0.82 0.84 0.86 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="wall_outer_north">
+      <static>true</static>
+      <pose>4.5000 6.9500 1.2250 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>9.0000 0.1000 2.4500</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>9.0000 0.1000 2.4500</size></box></geometry>
+          <material><ambient>0.82 0.84 0.86 1</ambient><diffuse>0.82 0.84 0.86 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="wall_outer_west">
+      <static>true</static>
+      <pose>0.0500 3.5000 1.2250 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1000 7.0000 2.4500</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>0.1000 7.0000 2.4500</size></box></geometry>
+          <material><ambient>0.82 0.84 0.86 1</ambient><diffuse>0.82 0.84 0.86 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="wall_outer_east">
+      <static>true</static>
+      <pose>8.9500 3.5000 1.2250 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1000 7.0000 2.4500</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>0.1000 7.0000 2.4500</size></box></geometry>
+          <material><ambient>0.82 0.84 0.86 1</ambient><diffuse>0.82 0.84 0.86 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="wall_partition_west">
+      <static>true</static>
+      <pose>0.5000 4.2500 1.2250 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>1.0000 0.1000 2.4500</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>1.0000 0.1000 2.4500</size></box></geometry>
+          <material><ambient>0.82 0.84 0.86 1</ambient><diffuse>0.82 0.84 0.86 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="wall_partition_mid">
+      <static>true</static>
+      <pose>4.0500 4.2500 1.2250 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>4.3000 0.1000 2.4500</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>4.3000 0.1000 2.4500</size></box></geometry>
+          <material><ambient>0.82 0.84 0.86 1</ambient><diffuse>0.82 0.84 0.86 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="wall_partition_east">
+      <static>true</static>
+      <pose>8.0000 4.2500 1.2250 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>2.0000 0.1000 2.4500</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>2.0000 0.1000 2.4500</size></box></geometry>
+          <material><ambient>0.82 0.84 0.86 1</ambient><diffuse>0.82 0.84 0.86 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="wall_bed_bath">
+      <static>true</static>
+      <pose>5.0500 5.6500 1.2250 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1000 2.7000 2.4500</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>0.1000 2.7000 2.4500</size></box></geometry>
+          <material><ambient>0.82 0.84 0.86 1</ambient><diffuse>0.82 0.84 0.86 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="lintel_bedroom_door">
+      <static>true</static>
+      <pose>1.4500 4.2500 2.2500 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.9000 0.1000 0.4000</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>0.9000 0.1000 0.4000</size></box></geometry>
+          <material><ambient>0.75 0.76 0.78 1</ambient><diffuse>0.75 0.76 0.78 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="lintel_bathroom_door">
+      <static>true</static>
+      <pose>6.6000 4.2500 2.2500 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.8000 0.1000 0.4000</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>0.8000 0.1000 0.4000</size></box></geometry>
+          <material><ambient>0.75 0.76 0.78 1</ambient><diffuse>0.75 0.76 0.78 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="furn_sofa">
+      <static>true</static>
+      <pose>1.3500 0.6750 0.3900 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>2.1000 0.7500 0.7800</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>2.1000 0.7500 0.7800</size></box></geometry>
+          <material><ambient>0.62 0.54 0.45 1</ambient><diffuse>0.62 0.54 0.45 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="furn_coffee_table">
+      <static>true</static>
+      <pose>1.4500 1.9750 0.3900 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>1.0000 0.5500 0.7800</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>1.0000 0.5500 0.7800</size></box></geometry>
+          <material><ambient>0.62 0.54 0.45 1</ambient><diffuse>0.62 0.54 0.45 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="furn_recliner">
+      <static>true</static>
+      <pose>3.5500 0.6750 0.3900 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.8000 0.7500 0.7800</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>0.8000 0.7500 0.7800</size></box></geometry>
+          <material><ambient>0.62 0.54 0.45 1</ambient><diffuse>0.62 0.54 0.45 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="furn_side_table">
+      <static>true</static>
+      <pose>4.3750 0.5000 0.3900 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.4500 0.4000 0.7800</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>0.4500 0.4000 0.7800</size></box></geometry>
+          <material><ambient>0.62 0.54 0.45 1</ambient><diffuse>0.62 0.54 0.45 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="furn_kitchen_half-wall">
+      <static>true</static>
+      <pose>6.0500 0.9500 0.3900 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1000 1.9000 0.7800</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>0.1000 1.9000 0.7800</size></box></geometry>
+          <material><ambient>0.62 0.54 0.45 1</ambient><diffuse>0.62 0.54 0.45 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="furn_kitchen_counter">
+      <static>true</static>
+      <pose>8.5750 1.8000 0.3900 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.6500 2.8000 0.7800</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>0.6500 2.8000 0.7800</size></box></geometry>
+          <material><ambient>0.62 0.54 0.45 1</ambient><diffuse>0.62 0.54 0.45 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="furn_fridge">
+      <static>true</static>
+      <pose>7.4500 0.4000 0.3900 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.7000 0.6000 0.7800</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>0.7000 0.6000 0.7800</size></box></geometry>
+          <material><ambient>0.62 0.54 0.45 1</ambient><diffuse>0.62 0.54 0.45 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="furn_bed">
+      <static>true</static>
+      <pose>1.3000 5.9500 0.3900 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>2.0000 1.9000 0.7800</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>2.0000 1.9000 0.7800</size></box></geometry>
+          <material><ambient>0.62 0.54 0.45 1</ambient><diffuse>0.62 0.54 0.45 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="furn_bedside_cabinet">
+      <static>true</static>
+      <pose>2.6750 6.6500 0.3900 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.4500 0.5000 0.7800</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>0.4500 0.5000 0.7800</size></box></geometry>
+          <material><ambient>0.62 0.54 0.45 1</ambient><diffuse>0.62 0.54 0.45 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="furn_wardrobe">
+      <static>true</static>
+      <pose>4.2500 6.6750 0.3900 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>1.3000 0.4500 0.7800</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>1.3000 0.4500 0.7800</size></box></geometry>
+          <material><ambient>0.62 0.54 0.45 1</ambient><diffuse>0.62 0.54 0.45 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="furn_washbasin">
+      <static>true</static>
+      <pose>8.0500 6.6500 0.3900 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.7000 0.5000 0.7800</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>0.7000 0.5000 0.7800</size></box></geometry>
+          <material><ambient>0.62 0.54 0.45 1</ambient><diffuse>0.62 0.54 0.45 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="furn_toilet">
+      <static>true</static>
+      <pose>5.6500 6.6000 0.3900 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.5000 0.6000 0.7800</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>0.5000 0.6000 0.7800</size></box></geometry>
+          <material><ambient>0.62 0.54 0.45 1</ambient><diffuse>0.62 0.54 0.45 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="furn_shoe_rack">
+      <static>true</static>
+      <pose>8.6500 3.8500 0.3900 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.5000 0.5000 0.7800</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>0.5000 0.5000 0.7800</size></box></geometry>
+          <material><ambient>0.62 0.54 0.45 1</ambient><diffuse>0.62 0.54 0.45 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="clutter_rollator__parked_">
+      <static>true</static>
+      <pose>4.9500 1.4000 0.4600 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.4000 0.4000 0.9200</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>0.4000 0.4000 0.9200</size></box></geometry>
+          <material><ambient>0.90 0.42 0.15 1</ambient><diffuse>0.90 0.42 0.15 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="clutter_laundry_basket">
+      <static>true</static>
+      <pose>5.5000 3.7500 0.4600 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.4000 0.4000 0.9200</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>0.4000 0.4000 0.9200</size></box></geometry>
+          <material><ambient>0.90 0.42 0.15 1</ambient><diffuse>0.90 0.42 0.15 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="clutter_dining_chair__moved_">
+      <static>true</static>
+      <pose>6.5000 3.1500 0.4600 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.4000 0.4000 0.9200</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>0.4000 0.4000 0.9200</size></box></geometry>
+          <material><ambient>0.90 0.42 0.15 1</ambient><diffuse>0.90 0.42 0.15 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="clutter_resident_standing">
+      <static>true</static>
+      <pose>6.6000 3.9750 0.4600 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.4000 0.3500 0.9200</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>0.4000 0.3500 0.9200</size></box></geometry>
+          <material><ambient>0.90 0.42 0.15 1</ambient><diffuse>0.90 0.42 0.15 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+</world></sdf>

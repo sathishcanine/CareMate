@@ -14,6 +14,9 @@ setup(
         (os.path.join("share", package_name, "launch"), glob("launch/*.py")),
         (os.path.join("share", package_name, "urdf"), glob("urdf/*")),
         (os.path.join("share", package_name, "rviz"), glob("rviz/*")),
+        (os.path.join("share", package_name, "worlds"), glob("worlds/*.sdf")),
+        (os.path.join("share", package_name, "models", "caremate_robot"),
+         glob("models/caremate_robot/*")),
     ],
     install_requires=["setuptools", "numpy"],
     zip_safe=True,
@@ -27,6 +30,8 @@ setup(
             "caremate_map_server = caremate_ros2.nodes.map_server_node:main",
             "caremate_medication_sim = caremate_ros2.nodes.medication_sim_node:main",
             "caremate_scan_eval = caremate_ros2.nodes.scan_eval_node:main",
+            "caremate_gazebo_driver = caremate_ros2.nodes.gazebo_route_driver:main",
+            "caremate_gazebo_scan_logger = caremate_ros2.nodes.gazebo_scan_logger:main",
         ],
     },
 )

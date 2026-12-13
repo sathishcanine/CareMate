@@ -61,6 +61,33 @@ ros2 topic echo /caremate/metrics             # live MCL error + agreement
 
 Change scenario: `scenario:=clear` vs `scenario:=obstructed`.
 
+## v2 — Gazebo (branch `gazebo-v2` only)
+
+Does **not** replace the RViz launch. Same flat, same medication route, physics + LiDAR in Gazebo Harmonic (Jazzy).
+
+```bash
+sudo apt install ros-jazzy-ros-gz-sim ros-jazzy-ros-gz-bridge   # if missing
+
+cd ~/workspace
+source /opt/ros/jazzy/setup.bash
+colcon build --symlink-install --packages-select caremate_ros2
+source install/setup.bash
+
+# Use this instead of caremate_assignment.launch.py
+ros2 launch caremate_ros2 caremate_gazebo.launch.py scenario:=obstructed
+```
+
+| Topic | Role |
+|-------|------|
+| `/cmd_vel` | Route driver → Gazebo diff-drive |
+| `/odom` | Wheel odometry from Gazebo (M2-style) |
+| `/scan` | Gazebo LiDAR |
+| `/caremate/gz_metrics` | S2 likelihood on live scans vs stored map |
+
+If `/scan` is empty, edit `models/caremate_robot/model.sdf` and change `type="gpu_lidar"` to `type="lidar"`, then rebuild.
+
+Checkout: `git checkout gazebo-v2` then `git pull`. Stay on `main` for the submitted RViz demo.
+
 ## Mac / laptop without ROS 2
 
 ```bash
