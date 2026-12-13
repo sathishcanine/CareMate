@@ -50,8 +50,8 @@ def _robot_inline() -> str:
         raise RuntimeError("caremate_robot model.sdf has no <model>")
     body = m.group(0)
     body = re.sub(
-        r"<pose>0 0 0\.09 0 0 0</pose>",
-        "<pose>1.45 3.75 0.16 0 0 -0.15</pose>",
+        r"<pose>0 0 0\.02 0 0 0</pose>",
+        "<pose>1.45 3.75 0.02 0 0 -0.14</pose>",
         body,
         count=1,
     )

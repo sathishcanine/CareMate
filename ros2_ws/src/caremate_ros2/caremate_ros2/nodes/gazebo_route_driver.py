@@ -1,4 +1,4 @@
-"""Drive CareMate along the medication waypoints using Gazebo /odom and /cmd_vel."""
+"""Slide CareMate along the yellow medication polyline in Gazebo world frame."""
 import math
 
 import numpy as np
@@ -11,8 +11,7 @@ from caremate_ros2.core.motion_model import wrap
 from caremate_ros2.ros_utils import quat_to_yaw, run
 
 
-def _dense_goals(step_m: float = 0.28):
-    """Sample the yellow polyline so the robot does not cut corners."""
+def _dense_goals(step_m: float = 0.22):
     goals = []
     for i in range(len(WAYPOINTS) - 1):
         _n0, x0, y0 = WAYPOINTS[i]
@@ -30,10 +29,9 @@ def _dense_goals(step_m: float = 0.28):
 class GazeboRouteDriver(Node):
     def __init__(self):
         super().__init__("caremate_gazebo_driver")
-        self.v_cruise = float(self.declare_parameter("v_cruise", 0.20).value)
-        self.w_max = float(self.declare_parameter("w_max", 0.8).value)
-        self.goal_tol = float(self.declare_parameter("goal_tol", 0.14).value)
-        self.heading_tol = float(self.declare_parameter("heading_tol", 0.12).value)
+        self.v_cruise = float(self.declare_parameter("v_cruise", 0.32).value)
+        self.w_max = float(self.declare_parameter("w_max", 1.2).value)
+        self.goal_tol = float(self.declare_parameter("goal_tol", 0.12).value)
 
         self.goals = _dense_goals()
         self.gi = 0
@@ -44,7 +42,8 @@ class GazeboRouteDriver(Node):
         self.pub = self.create_publisher(Twist, "/cmd_vel", 10)
         self.create_subscription(Odometry, "/odom", self._on_odom, 20)
         self.create_timer(0.05, self._tick)
-        self.get_logger().info(f"Gazebo route: {len(self.goals)} points on medication line")
+        self.get_logger().info(
+            f"Gazebo world-frame route: {len(self.goals)} points on the yellow line")
 
     def _on_odom(self, msg: Odometry):
         p = msg.pose.pose
@@ -55,16 +54,14 @@ class GazeboRouteDriver(Node):
             dock_x, dock_y = WAYPOINTS[0][1], WAYPOINTS[0][2]
             if math.hypot(x - dock_x, y - dock_y) > 1.0 and math.hypot(x, y) < 0.8:
                 self._off = np.array([dock_x, dock_y])
-                self.get_logger().warn(
-                    "odom started near (0,0); shifting by dock so the robot tracks the yellow line")
+                self.get_logger().warn("odom near (0,0); shifting by dock")
+            else:
+                self.get_logger().info(f"odom at ({x:.2f}, {y:.2f}) yaw={yaw:.2f}")
         self.pose = np.array([x + self._off[0], y + self._off[1], yaw])
 
     def _tick(self):
         cmd = Twist()
-        if self.pose is None:
-            self.pub.publish(cmd)
-            return
-        if self.gi >= len(self.goals):
+        if self.pose is None or self.gi >= len(self.goals):
             self.pub.publish(cmd)
             return
         if self.pause_left > 0:
@@ -84,13 +81,13 @@ class GazeboRouteDriver(Node):
             return
 
         heading = math.atan2(dy, dx)
+        v = min(self.v_cruise, 1.4 * dist)
+        # VelocityControl is world-frame: slide toward the next yellow point.
+        cmd.linear.x = v * math.cos(heading)
+        cmd.linear.y = v * math.sin(heading)
+        cmd.linear.z = 0.0
         err = float(wrap(heading - self.pose[2]))
-        if abs(err) > self.heading_tol:
-            cmd.angular.z = float(np.clip(1.8 * err, -self.w_max, self.w_max))
-        else:
-            v = self.v_cruise if dist > 0.6 else max(0.08, self.v_cruise * 0.6)
-            cmd.linear.x = v
-            cmd.angular.z = float(np.clip(1.4 * err, -self.w_max, self.w_max))
+        cmd.angular.z = float(np.clip(2.2 * err, -self.w_max, self.w_max))
         self.pub.publish(cmd)
 
 
