@@ -77,7 +77,7 @@ source install/setup.bash
 ros2 launch caremate_ros2 caremate_gazebo.launch.py scenario:=obstructed
 ```
 
-You should see a **sage/white CareMate** at the dock plus a **yellow medication-round line** on the floor. If the Entity Tree has walls but no `caremate_robot`, the old world is still loaded — rebuild after `git pull` (see below).
+You should see a **sage/white CareMate** at the dock plus a **yellow medication-round line** on the floor. The robot should stay on that line (odom is the Gazebo world pose). If it still drives into the bedroom wall, the old encoder odom is running — rebuild after `git pull`. If the Entity Tree has walls but no `caremate_robot`, the old world is still loaded — rebuild after `git pull` (see below).
 
 **Sim looks frozen (RTF 0.00%):** click the **Play** triangle at the bottom-left of Gazebo. Until that is pressed the robot will not move.
 
