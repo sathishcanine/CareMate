@@ -5,9 +5,9 @@ Autonomous personal assistant for **assisted living**. Probabilistic pairing:
 
 | BITS ID | Name |
 |---|---|
+| 2025aa05083 | Sathish Kumar R |
 | 2025aa05040 | Sridhar S |
 | 2025aa05322 | Finley Saxon Lobo H. |
-| 2025aa05083 | Satish Kumar R |
 | 2025aa05411 | Pulivarthi Hima Pavan |
 | 2025aa05589 | Rayasam Aditya |
 

@@ -122,7 +122,7 @@ def main():
         ends = np.r_[idx[cuts], idx[-1]]
         for a, b in zip(starts, ends):
             ax.axvspan(dist[a], dist[b], color=C_B, alpha=0.12, lw=0)
-    ax.set_xlabel("distance along the yellow loop [m]")
+    ax.set_xlabel("distance along the yellow line [m]")
     ax.set_ylabel("position error [m]")
     ax.set_title("Dead reckoning, 400 particles")
     save(fig, "fig3_error_growth.png")
@@ -139,7 +139,7 @@ def main():
     hurt = pb < 0.5 * pa
     metrics = {
         "pairing": "M2 odometry + S2 likelihood field",
-        "loop": "gazebo yellow loop",
+        "loop": "gazebo yellow line",
         "eval_pose_m": [round(float(pose[0]), 2), round(float(pose[1]), 2)],
         "mean_cell_dist_m": round(float(home_clear.free_distance("stored").mean()), 2),
         "round_length_m": round(rlen, 2),
