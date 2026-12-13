@@ -86,19 +86,14 @@ WAYPOINTS: List[Tuple[str, float, float]] = [
 ]
 # Gazebo loop: north out, rounded kitchen, south back. Does not change RViz WAYPOINTS.
 GAZEBO_WAYPOINTS: List[Tuple[str, float, float]] = [
-    ("dock",              1.55, 3.40),
-    ("living room",       3.90, 3.38),
-    ("hall north",        5.50, 3.12),
-    ("kitchen in",        6.40, 2.95),
-    ("kitchen ne",        6.95, 2.72),
-    ("kitchen counter",   7.10, 2.48),
-    ("kitchen se",        6.95, 2.32),
-    ("kitchen south",     6.40, 2.30),
-    ("hall south",        5.05, 2.30),
-    ("recliner",          3.55, 2.05),
-    ("west return",       2.50, 2.80),
-    ("dock approach",     1.75, 3.15),
-    ("dock",              1.55, 3.40),
+    ("dock",            1.55, 3.40),
+    ("living room",     3.80, 3.35),
+    ("hall north",      5.40, 3.15),
+    ("kitchen counter", 6.40, 2.70),
+    ("hall south",      5.40, 2.25),
+    ("recliner",        3.60, 2.10),
+    ("west return",     2.40, 2.70),
+    ("dock",            1.55, 3.40),
 ]
 EVAL_WAYPOINT = "living room"
 PAUSE_AT = {"kitchen counter": 3.0, "recliner": 4.0, "living room": 2.0}   # seconds

@@ -310,7 +310,7 @@
 
     <model name="wp_1_living_room">
       <static>true</static>
-      <pose>3.9000 3.3800 0.0300 0 0 0.0000</pose>
+      <pose>3.8000 3.3500 0.0300 0 0 0.0000</pose>
       <link name="link">
         <visual name="v">
           <geometry><box><size>0.1600 0.1600 0.0300</size></box></geometry>
@@ -321,7 +321,7 @@
 
     <model name="wp_2_hall_north">
       <static>true</static>
-      <pose>5.5000 3.1200 0.0300 0 0 0.0000</pose>
+      <pose>5.4000 3.1500 0.0300 0 0 0.0000</pose>
       <link name="link">
         <visual name="v">
           <geometry><box><size>0.1600 0.1600 0.0300</size></box></geometry>
@@ -330,9 +330,9 @@
       </link>
     </model>
 
-    <model name="wp_3_kitchen_in">
+    <model name="wp_3_kitchen_counter">
       <static>true</static>
-      <pose>6.4000 2.9500 0.0300 0 0 0.0000</pose>
+      <pose>6.4000 2.7000 0.0300 0 0 0.0000</pose>
       <link name="link">
         <visual name="v">
           <geometry><box><size>0.1600 0.1600 0.0300</size></box></geometry>
@@ -341,9 +341,9 @@
       </link>
     </model>
 
-    <model name="wp_4_kitchen_ne">
+    <model name="wp_4_hall_south">
       <static>true</static>
-      <pose>6.9500 2.7200 0.0300 0 0 0.0000</pose>
+      <pose>5.4000 2.2500 0.0300 0 0 0.0000</pose>
       <link name="link">
         <visual name="v">
           <geometry><box><size>0.1600 0.1600 0.0300</size></box></geometry>
@@ -352,9 +352,9 @@
       </link>
     </model>
 
-    <model name="wp_5_kitchen_counter">
+    <model name="wp_5_recliner">
       <static>true</static>
-      <pose>7.1000 2.4800 0.0300 0 0 0.0000</pose>
+      <pose>3.6000 2.1000 0.0300 0 0 0.0000</pose>
       <link name="link">
         <visual name="v">
           <geometry><box><size>0.1600 0.1600 0.0300</size></box></geometry>
@@ -363,9 +363,9 @@
       </link>
     </model>
 
-    <model name="wp_6_kitchen_se">
+    <model name="wp_6_west_return">
       <static>true</static>
-      <pose>6.9500 2.3200 0.0300 0 0 0.0000</pose>
+      <pose>2.4000 2.7000 0.0300 0 0 0.0000</pose>
       <link name="link">
         <visual name="v">
           <geometry><box><size>0.1600 0.1600 0.0300</size></box></geometry>
@@ -374,62 +374,7 @@
       </link>
     </model>
 
-    <model name="wp_7_kitchen_south">
-      <static>true</static>
-      <pose>6.4000 2.3000 0.0300 0 0 0.0000</pose>
-      <link name="link">
-        <visual name="v">
-          <geometry><box><size>0.1600 0.1600 0.0300</size></box></geometry>
-          <material><ambient>0.95 0.82 0.12 1</ambient><diffuse>0.95 0.82 0.12 1</diffuse></material>
-        </visual>
-      </link>
-    </model>
-
-    <model name="wp_8_hall_south">
-      <static>true</static>
-      <pose>5.0500 2.3000 0.0300 0 0 0.0000</pose>
-      <link name="link">
-        <visual name="v">
-          <geometry><box><size>0.1600 0.1600 0.0300</size></box></geometry>
-          <material><ambient>0.95 0.82 0.12 1</ambient><diffuse>0.95 0.82 0.12 1</diffuse></material>
-        </visual>
-      </link>
-    </model>
-
-    <model name="wp_9_recliner">
-      <static>true</static>
-      <pose>3.5500 2.0500 0.0300 0 0 0.0000</pose>
-      <link name="link">
-        <visual name="v">
-          <geometry><box><size>0.1600 0.1600 0.0300</size></box></geometry>
-          <material><ambient>0.95 0.82 0.12 1</ambient><diffuse>0.95 0.82 0.12 1</diffuse></material>
-        </visual>
-      </link>
-    </model>
-
-    <model name="wp_10_west_return">
-      <static>true</static>
-      <pose>2.5000 2.8000 0.0300 0 0 0.0000</pose>
-      <link name="link">
-        <visual name="v">
-          <geometry><box><size>0.1600 0.1600 0.0300</size></box></geometry>
-          <material><ambient>0.95 0.82 0.12 1</ambient><diffuse>0.95 0.82 0.12 1</diffuse></material>
-        </visual>
-      </link>
-    </model>
-
-    <model name="wp_11_dock_approach">
-      <static>true</static>
-      <pose>1.7500 3.1500 0.0300 0 0 0.0000</pose>
-      <link name="link">
-        <visual name="v">
-          <geometry><box><size>0.1600 0.1600 0.0300</size></box></geometry>
-          <material><ambient>0.95 0.82 0.12 1</ambient><diffuse>0.95 0.82 0.12 1</diffuse></material>
-        </visual>
-      </link>
-    </model>
-
-    <model name="wp_12_dock">
+    <model name="wp_7_dock">
       <static>true</static>
       <pose>1.5500 3.4000 0.0300 0 0 0.0000</pose>
       <link name="link">
@@ -442,10 +387,10 @@
 
     <model name="route_seg_0">
       <static>true</static>
-      <pose>2.7250 3.3900 0.0250 0 0 -0.0085</pose>
+      <pose>2.6750 3.3750 0.0250 0 0 -0.0222</pose>
       <link name="link">
         <visual name="v">
-          <geometry><box><size>2.3501 0.0700 0.0200</size></box></geometry>
+          <geometry><box><size>2.2506 0.0700 0.0200</size></box></geometry>
           <material><ambient>0.95 0.82 0.12 1</ambient><diffuse>0.95 0.82 0.12 1</diffuse></material>
         </visual>
       </link>
@@ -453,10 +398,10 @@
 
     <model name="route_seg_1">
       <static>true</static>
-      <pose>4.7000 3.2500 0.0250 0 0 -0.1611</pose>
+      <pose>4.6000 3.2500 0.0250 0 0 -0.1244</pose>
       <link name="link">
         <visual name="v">
-          <geometry><box><size>1.6210 0.0700 0.0200</size></box></geometry>
+          <geometry><box><size>1.6125 0.0700 0.0200</size></box></geometry>
           <material><ambient>0.95 0.82 0.12 1</ambient><diffuse>0.95 0.82 0.12 1</diffuse></material>
         </visual>
       </link>
@@ -464,10 +409,10 @@
 
     <model name="route_seg_2">
       <static>true</static>
-      <pose>5.9500 3.0350 0.0250 0 0 -0.1867</pose>
+      <pose>5.9000 2.9250 0.0250 0 0 -0.4229</pose>
       <link name="link">
         <visual name="v">
-          <geometry><box><size>0.9159 0.0700 0.0200</size></box></geometry>
+          <geometry><box><size>1.0966 0.0700 0.0200</size></box></geometry>
           <material><ambient>0.95 0.82 0.12 1</ambient><diffuse>0.95 0.82 0.12 1</diffuse></material>
         </visual>
       </link>
@@ -475,10 +420,10 @@
 
     <model name="route_seg_3">
       <static>true</static>
-      <pose>6.6750 2.8350 0.0250 0 0 -0.3961</pose>
+      <pose>5.9000 2.4750 0.0250 0 0 -2.7187</pose>
       <link name="link">
         <visual name="v">
-          <geometry><box><size>0.5962 0.0700 0.0200</size></box></geometry>
+          <geometry><box><size>1.0966 0.0700 0.0200</size></box></geometry>
           <material><ambient>0.95 0.82 0.12 1</ambient><diffuse>0.95 0.82 0.12 1</diffuse></material>
         </visual>
       </link>
@@ -486,10 +431,10 @@
 
     <model name="route_seg_4">
       <static>true</static>
-      <pose>7.0250 2.6000 0.0250 0 0 -1.0122</pose>
+      <pose>4.5000 2.1750 0.0250 0 0 -3.0585</pose>
       <link name="link">
         <visual name="v">
-          <geometry><box><size>0.2830 0.0700 0.0200</size></box></geometry>
+          <geometry><box><size>1.8062 0.0700 0.0200</size></box></geometry>
           <material><ambient>0.95 0.82 0.12 1</ambient><diffuse>0.95 0.82 0.12 1</diffuse></material>
         </visual>
       </link>
@@ -497,10 +442,10 @@
 
     <model name="route_seg_5">
       <static>true</static>
-      <pose>7.0250 2.4000 0.0250 0 0 -2.3239</pose>
+      <pose>3.0000 2.4000 0.0250 0 0 2.6779</pose>
       <link name="link">
         <visual name="v">
-          <geometry><box><size>0.2193 0.0700 0.0200</size></box></geometry>
+          <geometry><box><size>1.3416 0.0700 0.0200</size></box></geometry>
           <material><ambient>0.95 0.82 0.12 1</ambient><diffuse>0.95 0.82 0.12 1</diffuse></material>
         </visual>
       </link>
@@ -508,65 +453,10 @@
 
     <model name="route_seg_6">
       <static>true</static>
-      <pose>6.6750 2.3100 0.0250 0 0 -3.1052</pose>
+      <pose>1.9750 3.0500 0.0250 0 0 2.4527</pose>
       <link name="link">
         <visual name="v">
-          <geometry><box><size>0.5504 0.0700 0.0200</size></box></geometry>
-          <material><ambient>0.95 0.82 0.12 1</ambient><diffuse>0.95 0.82 0.12 1</diffuse></material>
-        </visual>
-      </link>
-    </model>
-
-    <model name="route_seg_7">
-      <static>true</static>
-      <pose>5.7250 2.3000 0.0250 0 0 3.1416</pose>
-      <link name="link">
-        <visual name="v">
-          <geometry><box><size>1.3500 0.0700 0.0200</size></box></geometry>
-          <material><ambient>0.95 0.82 0.12 1</ambient><diffuse>0.95 0.82 0.12 1</diffuse></material>
-        </visual>
-      </link>
-    </model>
-
-    <model name="route_seg_8">
-      <static>true</static>
-      <pose>4.3000 2.1750 0.0250 0 0 -2.9764</pose>
-      <link name="link">
-        <visual name="v">
-          <geometry><box><size>1.5207 0.0700 0.0200</size></box></geometry>
-          <material><ambient>0.95 0.82 0.12 1</ambient><diffuse>0.95 0.82 0.12 1</diffuse></material>
-        </visual>
-      </link>
-    </model>
-
-    <model name="route_seg_9">
-      <static>true</static>
-      <pose>3.0250 2.4250 0.0250 0 0 2.5213</pose>
-      <link name="link">
-        <visual name="v">
-          <geometry><box><size>1.2903 0.0700 0.0200</size></box></geometry>
-          <material><ambient>0.95 0.82 0.12 1</ambient><diffuse>0.95 0.82 0.12 1</diffuse></material>
-        </visual>
-      </link>
-    </model>
-
-    <model name="route_seg_10">
-      <static>true</static>
-      <pose>2.1250 2.9750 0.0250 0 0 2.7050</pose>
-      <link name="link">
-        <visual name="v">
-          <geometry><box><size>0.8276 0.0700 0.0200</size></box></geometry>
-          <material><ambient>0.95 0.82 0.12 1</ambient><diffuse>0.95 0.82 0.12 1</diffuse></material>
-        </visual>
-      </link>
-    </model>
-
-    <model name="route_seg_11">
-      <static>true</static>
-      <pose>1.6500 3.2750 0.0250 0 0 2.2455</pose>
-      <link name="link">
-        <visual name="v">
-          <geometry><box><size>0.3202 0.0700 0.0200</size></box></geometry>
+          <geometry><box><size>1.1011 0.0700 0.0200</size></box></geometry>
           <material><ambient>0.95 0.82 0.12 1</ambient><diffuse>0.95 0.82 0.12 1</diffuse></material>
         </visual>
       </link>
@@ -585,10 +475,6 @@
               <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
             </inertia>
           </inertial>
-          <collision name="foot">
-            <pose>0 0 0.06 0 0 0</pose>
-            <geometry><cylinder><radius>0.12</radius><length>0.10</length></cylinder></geometry>
-          </collision>
           <visual name="base">
             <pose>0 0 0.05 0 0 0</pose>
             <geometry><cylinder><radius>0.22</radius><length>0.10</length></cylinder></geometry>
