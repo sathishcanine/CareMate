@@ -52,7 +52,7 @@ def _robot_inline() -> str:
     body = m.group(0)
     body = re.sub(
         r"<pose>0 0 0\.02 0 0 0</pose>",
-        "<pose>1.45 3.75 0.02 0 0 -0.14</pose>",
+        "<pose>1.50 3.55 0.02 0 0 0.0</pose>",
         body,
         count=1,
     )
@@ -87,7 +87,7 @@ def world_sdf(scenario: str) -> str:
         "  <plugin filename='gz-sim-sensors-system' name='gz::sim::systems::Sensors'>",
         "    <render_engine>ogre2</render_engine>",
         "  </plugin>",
-        "  <gui><camera_pose>9 -7 8 0 0.5 2.3</camera_pose></gui>",
+        "  <gui><camera_pose>2.8 -8.5 8.2 0 0.52 1.48</camera_pose></gui>",
         "  <light type='directional' name='sun'><pose>4 3 10 0.1 0.2 0</pose>",
         "    <diffuse>1 1 1 1</diffuse><specular>0.4 0.4 0.4 1</specular></light>",
         f"""  <model name="floor">
@@ -135,7 +135,7 @@ def world_sdf(scenario: str) -> str:
             continue
         parts.append(_visual_marker(
             f"route_seg_{i}", (x0 + x1) / 2.0, (y0 + y1) / 2.0,
-            math.atan2(dy, dx), length, 0.05, 0.02, 0.025, yellow))
+            math.atan2(dy, dx), length, 0.07, 0.02, 0.025, yellow))
     parts.append(_robot_inline())
     parts.append("</world></sdf>\n")
     return "\n".join(parts)
