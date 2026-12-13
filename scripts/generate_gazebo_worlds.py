@@ -49,14 +49,7 @@ def _robot_inline() -> str:
     m = re.search(r"<model name=\"caremate_robot\">.*</model>", txt, re.S)
     if not m:
         raise RuntimeError("caremate_robot model.sdf has no <model>")
-    body = m.group(0)
-    body = re.sub(
-        r"<pose>0 0 0\.02 0 0 0</pose>",
-        "<pose>1.55 3.40 0.02 0 0 0.0</pose>",
-        body,
-        count=1,
-    )
-    return "    " + body.replace("\n", "\n    ") + "\n"
+    return "    " + m.group(0).replace("\n", "\n    ") + "\n"
 
 
 def _box(name, x0, y0, x1, y1, h, rgba, z0=0.0):
@@ -141,30 +134,33 @@ def world_sdf(scenario: str) -> str:
     return "\n".join(parts)
 
 
-def _assert_clearance(min_d: float = 0.32) -> None:
-    """Fail the generator if the yellow loop clips a wall or furniture."""
+def _assert_clearance(min_d: float = 0.40) -> None:
+    """Body radius is 0.22 m. The centreline must stay clear of walls and furniture,
+    and on the living-room side of the bedroom partition (y = 4.20)."""
     from caremate_ros2.core.home_map import STRUCTURAL_WALLS  # noqa: WPS433
 
     obs = dict(STRUCTURAL_WALLS)
     obs.update(FURNITURE)
-    worst = min_d
+    worst = 1e9
     hit = None
     for i in range(len(GAZEBO_WAYPOINTS) - 1):
-        _n0, x0, y0 = GAZEBO_WAYPOINTS[i]
+        n0, x0, y0 = GAZEBO_WAYPOINTS[i]
         n1, x1, y1 = GAZEBO_WAYPOINTS[i + 1]
-        for name, (rx0, ry0, rx1, ry1) in obs.items():
-            d = 1e9
-            for k in range(61):
-                t = k / 60.0
-                px, py = x0 + t * (x1 - x0), y0 + t * (y1 - y0)
+        for k in range(61):
+            t = k / 60.0
+            px, py = x0 + t * (x1 - x0), y0 + t * (y1 - y0)
+            if py > 3.70 or py < 1.70 or px < 1.05 or px > 6.85:
+                raise SystemExit(f"path leaves the living-room lane at {px:.2f},{py:.2f} ({n0}->{n1})")
+            for name, (rx0, ry0, rx1, ry1) in obs.items():
                 qx = min(max(px, rx0), rx1)
                 qy = min(max(py, ry0), ry1)
-                d = min(d, math.hypot(px - qx, py - qy))
-            if d < worst:
-                worst, hit = d, (n1, name, d)
+                d = math.hypot(px - qx, py - qy)
+                if d < worst:
+                    worst, hit = d, (n1, name, d, px, py)
     if hit and hit[2] < min_d:
-        raise SystemExit(f"path too close to {hit[1]} near {hit[0]}: {hit[2]:.3f} m")
-    print(f"path clearance ok (min {worst:.3f} m)")
+        raise SystemExit(
+            f"path too close to {hit[1]} near {hit[0]} ({hit[3]:.2f},{hit[4]:.2f}): {hit[2]:.3f} m")
+    print(f"path clearance ok (min {worst:.3f} m, bedroom wall at y=4.20)")
 
 
 def main():

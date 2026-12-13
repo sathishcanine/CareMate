@@ -29,7 +29,9 @@ def _setup(context, *args, **kwargs):
             output="screen",
             arguments=[
                 "/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock",
-                "/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist",
+                "/caremate/x@std_msgs/msg/Float64]gz.msgs.Double",
+                "/caremate/y@std_msgs/msg/Float64]gz.msgs.Double",
+                "/caremate/yaw@std_msgs/msg/Float64]gz.msgs.Double",
                 "/odom@nav_msgs/msg/Odometry[gz.msgs.Odometry",
                 "/scan@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan",
                 "/tf@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V",

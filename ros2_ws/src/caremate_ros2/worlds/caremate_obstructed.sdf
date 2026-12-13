@@ -463,10 +463,47 @@
     </model>
 
     <model name="caremate_robot">
-        <pose>1.55 3.40 0.02 0 0 0.0</pose>
+        <pose>0 0 0 0 0 0</pose>
         <static>false</static>
+        <self_collide>false</self_collide>
+    
+        <!-- Position is the yellow-line coordinate. Joint limits stop at the walls. -->
+        <link name="x_link">
+          <gravity>false</gravity>
+          <inertial><mass>0.2</mass><inertia>
+            <ixx>0.01</ixx><iyy>0.01</iyy><izz>0.01</izz>
+            <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+          </inertia></inertial>
+        </link>
+        <joint name="x_joint" type="prismatic">
+          <parent>world</parent>
+          <child>x_link</child>
+          <axis>
+            <xyz>1 0 0</xyz>
+            <initial_position>1.55</initial_position>
+            <limit><lower>1.0</lower><upper>6.9</upper><velocity>0.5</velocity></limit>
+          </axis>
+        </joint>
+    
+        <link name="y_link">
+          <gravity>false</gravity>
+          <inertial><mass>0.2</mass><inertia>
+            <ixx>0.01</ixx><iyy>0.01</iyy><izz>0.01</izz>
+            <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+          </inertia></inertial>
+        </link>
+        <joint name="y_joint" type="prismatic">
+          <parent>x_link</parent>
+          <child>y_link</child>
+          <axis>
+            <xyz>0 1 0</xyz>
+            <initial_position>3.40</initial_position>
+            <limit><lower>1.7</lower><upper>3.70</upper><velocity>0.5</velocity></limit>
+          </axis>
+        </joint>
+    
         <link name="base_link">
-          <kinematic>true</kinematic>
+          <pose>0 0 0.12 0 0 0</pose>
           <gravity>false</gravity>
           <inertial>
             <mass>12</mass>
@@ -475,6 +512,10 @@
               <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
             </inertia>
           </inertial>
+          <collision name="body">
+            <pose>0 0 0.20 0 0 0</pose>
+            <geometry><cylinder><radius>0.18</radius><length>0.36</length></cylinder></geometry>
+          </collision>
           <visual name="base">
             <pose>0 0 0.05 0 0 0</pose>
             <geometry><cylinder><radius>0.22</radius><length>0.10</length></cylinder></geometry>
@@ -516,18 +557,43 @@
                   <max_angle>2.35619449</max_angle>
                 </horizontal>
               </scan>
-              <range>
-                <min>0.08</min>
-                <max>8.0</max>
-                <resolution>0.01</resolution>
-              </range>
+              <range><min>0.08</min><max>8.0</max><resolution>0.01</resolution></range>
             </ray>
           </sensor>
         </link>
+        <joint name="yaw_joint" type="revolute">
+          <parent>y_link</parent>
+          <child>base_link</child>
+          <axis>
+            <xyz>0 0 1</xyz>
+            <initial_position>0</initial_position>
+            <limit><lower>-10</lower><upper>10</upper><velocity>1.2</velocity></limit>
+          </axis>
+        </joint>
     
-        <!-- World-frame Twist on cmd_vel; /odom is the Gazebo world pose. -->
-        <plugin filename="gz-sim-velocity-control-system" name="gz::sim::systems::VelocityControl">
-          <topic>cmd_vel</topic>
+        <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+          <joint_name>x_joint</joint_name>
+          <topic>/caremate/x</topic>
+          <initial_position>1.55</initial_position>
+          <use_velocity_commands>true</use_velocity_commands>
+          <cmd_max>0.40</cmd_max>
+          <cmd_min>-0.40</cmd_min>
+        </plugin>
+        <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+          <joint_name>y_joint</joint_name>
+          <topic>/caremate/y</topic>
+          <initial_position>3.40</initial_position>
+          <use_velocity_commands>true</use_velocity_commands>
+          <cmd_max>0.40</cmd_max>
+          <cmd_min>-0.40</cmd_min>
+        </plugin>
+        <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+          <joint_name>yaw_joint</joint_name>
+          <topic>/caremate/yaw</topic>
+          <initial_position>0</initial_position>
+          <use_velocity_commands>true</use_velocity_commands>
+          <cmd_max>1.0</cmd_max>
+          <cmd_min>-1.0</cmd_min>
         </plugin>
         <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">
           <odom_frame>odom</odom_frame>
