@@ -76,31 +76,17 @@ SPECULAR: Dict[str, Rect] = {
 
 RUG: Rect = (1.40, 2.50, 5.80, 4.30)               # living-room pile rug: wheel-slip regime
 
-# One loop: living room, kitchen, bedroom, bathroom, dock.
-# The two lanes through each door stay 0.9 m apart so the line does not overlap.
+# Source to destination, through the middle of each room and each door.
+# Bedroom -> living room -> kitchen -> bathroom. The line does not return.
 _LOOP: List[Tuple[str, float, float]] = [
-    ("dock",             2.00, 4.80),
-    ("living room",      4.80, 4.80),
-    ("hall north",       7.80, 4.60),
-    ("kitchen counter", 10.60, 3.50),
-    ("kitchen south",   10.60, 2.00),
-    ("hall south",       6.00, 2.00),
-    ("bedroom approach", 2.60, 2.00),
-    ("bedroom door",     2.60, 5.55),
-    ("bedroom",          2.60, 7.10),
-    ("bedroom east",     5.50, 7.10),
-    ("bedroom north",    5.50, 8.40),
-    ("bedroom west",     3.50, 8.40),
-    ("bedroom exit",     3.50, 5.55),
-    ("bathroom door",    9.40, 5.55),
-    ("bathroom",         9.40, 7.20),
-    ("bathroom east",   11.20, 7.20),
-    ("bathroom north",  11.20, 8.30),
-    ("bathroom west",   10.30, 8.30),
-    ("bathroom exit",   10.30, 5.55),
-    ("mid return",       7.20, 3.40),
-    ("west return",      3.60, 3.40),
-    ("dock",             2.00, 4.80),
+    ("bedroom",          3.50, 7.80),
+    ("bedroom door",     3.00, 6.40),
+    ("hall",             3.00, 5.50),
+    ("living room",      6.50, 3.10),
+    ("kitchen counter", 10.40, 3.10),
+    ("bathroom door",    9.80, 5.50),
+    ("bathroom entry",   9.80, 6.40),
+    ("bathroom",         9.95, 7.90),
 ]
 WAYPOINTS = _LOOP
 GAZEBO_WAYPOINTS = _LOOP
