@@ -11,7 +11,6 @@ from caremate_ros2.ros_utils import quat_to_yaw, run
 
 SPEED = 0.32
 STEP = 0.05          # metres between samples on the line
-AHEAD = 0.10         # stay on the line; turning at corners is fine
 
 
 def _samples():
@@ -49,17 +48,23 @@ class GazeboRouteDriver(Node):
             self.pub.publish(cmd)
             return
         x, y = self.pose[0], self.pose[1]
-        # Only move forward along the line. Never jump across the loop.
-        while self.i < len(self.pts) - 1:
-            px, py = self.pts[self.i]
-            if math.hypot(px - x, py - y) > 0.08:
-                break
-            self.i += 1
-        ahead = min(self.i + max(1, int(AHEAD / STEP)), len(self.pts) - 1)
+        last = len(self.pts) - 1
+        # Closest sample from here forward, then the next one. Corners are not skipped.
+        best_i, best_d = self.i, 1e9
+        for i in range(self.i, min(last, self.i + 12) + 1):
+            px, py = self.pts[i]
+            d = math.hypot(px - x, py - y)
+            if d < best_d:
+                best_i, best_d = i, d
+        self.i = best_i
+        ahead = min(self.i + 1, last)
         tx, ty = self.pts[ahead]
         dx, dy = tx - self.pose[0], ty - self.pose[1]
         dist = math.hypot(dx, dy)
-        if ahead >= len(self.pts) - 1 and dist < 0.12:
+        if dist < 1e-4:
+            self.pub.publish(cmd)
+            return
+        if ahead >= last and dist < 0.12:
             self.done = True
             self.get_logger().info("loop done")
             self.pub.publish(cmd)
