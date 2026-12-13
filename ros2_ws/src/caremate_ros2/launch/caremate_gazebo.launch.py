@@ -9,44 +9,21 @@ from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 
 
-def _gz_and_spawn(context, *args, **kwargs):
+def _setup(context, *args, **kwargs):
     pkg = get_package_share_directory("caremate_ros2")
     scenario = context.launch_configurations.get("scenario", "obstructed")
     if scenario not in ("clear", "obstructed"):
         scenario = "obstructed"
     world = os.path.join(pkg, "worlds", f"caremate_{scenario}.sdf")
+    robot_sdf = os.path.join(pkg, "models", "caremate_robot", "model.sdf")
+    rviz_cfg = os.path.join(pkg, "rviz", "caremate.rviz")
     gz_launch = os.path.join(
         get_package_share_directory("ros_gz_sim"), "launch", "gz_sim.launch.py")
-    robot_sdf = os.path.join(pkg, "models", "caremate_robot", "model.sdf")
     return [
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(gz_launch),
             launch_arguments={"gz_args": f"-r -v 1 {world}"}.items(),
         ),
-        Node(
-            package="ros_gz_sim",
-            executable="create",
-            output="screen",
-            arguments=[
-                "-name", "caremate_robot",
-                "-file", robot_sdf,
-                "-x", "1.45", "-y", "3.75", "-z", "0.12",
-                "-Y", "-0.15",
-            ],
-        ),
-    ]
-
-
-def generate_launch_description():
-    pkg = get_package_share_directory("caremate_ros2")
-    scenario = LaunchConfiguration("scenario")
-    models = os.path.join(pkg, "models")
-    rviz_cfg = os.path.join(pkg, "rviz", "caremate.rviz")
-
-    return LaunchDescription([
-        DeclareLaunchArgument("scenario", default_value="obstructed"),
-        SetEnvironmentVariable("GZ_SIM_RESOURCE_PATH", models),
-        OpaqueFunction(function=_gz_and_spawn),
         Node(
             package="ros_gz_sim",
             executable="create",
@@ -75,4 +52,14 @@ def generate_launch_description():
              parameters=[{"scenario": scenario}]),
         Node(package="rviz2", executable="rviz2", output="screen",
              arguments=["-d", rviz_cfg]),
+    ]
+
+
+def generate_launch_description():
+    pkg = get_package_share_directory("caremate_ros2")
+    models = os.path.join(pkg, "models")
+    return LaunchDescription([
+        DeclareLaunchArgument("scenario", default_value="obstructed"),
+        SetEnvironmentVariable("GZ_SIM_RESOURCE_PATH", models),
+        OpaqueFunction(function=_setup),
     ])
