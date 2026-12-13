@@ -16,6 +16,12 @@ WIDTH_M, HEIGHT_M, RES = 13.0, 10.0, 0.05
 WALL = 0.12
 ROBOT_RADIUS = 0.22
 
+# The floor plan keeps its corner at (0, 0). Gazebo's ground grid is centered
+# on the world origin, so the world file and the route driver subtract this
+# and the building sits in the middle of the squares.
+GAZEBO_SHIFT_X = WIDTH_M / 2.0
+GAZEBO_SHIFT_Y = HEIGHT_M / 2.0
+
 # Extruded RViz geometry (metres)
 WALL_HEIGHT = 2.45
 FURNITURE_HEIGHT = 0.78

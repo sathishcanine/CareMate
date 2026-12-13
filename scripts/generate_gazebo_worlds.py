@@ -13,6 +13,8 @@ from caremate_ros2.core.home_map import (  # noqa: E402
     DOOR_LINTEL_Z0,
     DOORWAYS,
     FURNITURE,
+    GAZEBO_SHIFT_X,
+    GAZEBO_SHIFT_Y,
     GAZEBO_SKIP_CLUTTER,
     GAZEBO_WAYPOINTS,
     HEIGHT_M,
@@ -41,6 +43,11 @@ def _visual_marker(name, x, y, yaw, sx, sy, sz, z, rgba):
 """
 
 
+def _gz(x: float, y: float):
+    """Map coordinate to a Gazebo pose, with the building centered on the grid."""
+    return x - GAZEBO_SHIFT_X, y - GAZEBO_SHIFT_Y
+
+
 def _robot_inline() -> str:
     path = os.path.join(ROOT, "ros2_ws", "src", "caremate_ros2",
                         "models", "caremate_robot", "model.sdf")
@@ -49,12 +56,41 @@ def _robot_inline() -> str:
     m = re.search(r"<model name=\"caremate_robot\">.*</model>", txt, re.S)
     if not m:
         raise RuntimeError("caremate_robot model.sdf has no <model>")
-    return "    " + m.group(0).replace("\n", "\n    ") + "\n"
+    txt = m.group(0)
+    sx, sy = GAZEBO_WAYPOINTS[0][1], GAZEBO_WAYPOINTS[0][2]
+    gx, gy = _gz(sx, sy)
+    # Joint axes first, so the plugin initials are the only numbers left.
+    txt = txt.replace(
+        f"<initial_position>{sx:.2f}</initial_position>\n"
+        "        <limit><lower>1.3</lower><upper>12.2</upper>",
+        f"<initial_position>{gx:.2f}</initial_position>\n"
+        f"        <limit><lower>{1.3 - GAZEBO_SHIFT_X:.2f}</lower>"
+        f"<upper>{12.2 - GAZEBO_SHIFT_X:.2f}</upper>",
+    )
+    txt = txt.replace(
+        f"<initial_position>{sy:.2f}</initial_position>\n"
+        "        <limit><lower>1.3</lower><upper>9.2</upper>",
+        f"<initial_position>{gy:.2f}</initial_position>\n"
+        f"        <limit><lower>{1.3 - GAZEBO_SHIFT_Y:.2f}</lower>"
+        f"<upper>{9.2 - GAZEBO_SHIFT_Y:.2f}</upper>",
+    )
+    txt = txt.replace(
+        f"<initial_position>{sx:.2f}</initial_position>",
+        f"<initial_position>{gx:.2f}</initial_position>",
+    )
+    txt = txt.replace(
+        f"<initial_position>{sy:.2f}</initial_position>",
+        f"<initial_position>{gy:.2f}</initial_position>",
+    )
+    if f"<initial_position>{sx:.2f}</initial_position>" in txt:
+        raise RuntimeError("robot start was not moved to the grid centre")
+    return "    " + txt.replace("\n", "\n    ") + "\n"
 
 
 def _box(name, x0, y0, x1, y1, h, rgba, z0=0.0):
     sx, sy = max(x1 - x0, 0.02), max(y1 - y0, 0.02)
-    cx, cy, cz = (x0 + x1) / 2.0, (y0 + y1) / 2.0, z0 + h / 2.0
+    cx, cy = _gz((x0 + x1) / 2.0, (y0 + y1) / 2.0)
+    cz = z0 + h / 2.0
     return f"""    <model name="{name}">
       <static>true</static>
       <pose>{cx:.4f} {cy:.4f} {cz:.4f} 0 0 0</pose>
@@ -80,12 +116,12 @@ def world_sdf(scenario: str) -> str:
         "  <plugin filename='gz-sim-sensors-system' name='gz::sim::systems::Sensors'>",
         "    <render_engine>ogre2</render_engine>",
         "  </plugin>",
-        "  <gui><camera_pose>6.5 -14.0 14.0 0 0.55 1.57</camera_pose></gui>",
-        "  <light type='directional' name='sun'><pose>4 3 10 0.1 0.2 0</pose>",
+        "  <gui><camera_pose>0.0 -14.0 14.0 0 0.55 1.57</camera_pose></gui>",
+        "  <light type='directional' name='sun'><pose>-2.5 -2.0 10 0.1 0.2 0</pose>",
         "    <diffuse>1 1 1 1</diffuse><specular>0.4 0.4 0.4 1</specular></light>",
         f"""  <model name="floor">
     <static>true</static>
-    <pose>{WIDTH_M/2:.3f} {HEIGHT_M/2:.3f} 0 0 0 0</pose>
+    <pose>0.000 0.000 0 0 0 0</pose>
     <link name="link">
       <collision name="c"><geometry><box><size>{WIDTH_M} {HEIGHT_M} 0.04</size></box></geometry></collision>
       <visual name="v"><pose>0 0 -0.02 0 0 0</pose>
@@ -116,8 +152,9 @@ def world_sdf(scenario: str) -> str:
             parts.append(_box(f"clutter_{safe}", x0, y0, x1, y1, CLUTTER_HEIGHT, clut))
     yellow = "0.95 0.82 0.12 1"
     for i, (name, x, y) in enumerate(GAZEBO_WAYPOINTS):
+        gx, gy = _gz(x, y)
         parts.append(_visual_marker(
-            f"wp_{i}_{name.replace(' ', '_')}", x, y, 0.0,
+            f"wp_{i}_{name.replace(' ', '_')}", gx, gy, 0.0,
             0.16, 0.16, 0.03, 0.03, yellow))
     for i in range(len(GAZEBO_WAYPOINTS) - 1):
         _, x0, y0 = GAZEBO_WAYPOINTS[i]
@@ -126,8 +163,9 @@ def world_sdf(scenario: str) -> str:
         length = math.hypot(dx, dy)
         if length < 0.05:
             continue
+        mx, my = _gz((x0 + x1) / 2.0, (y0 + y1) / 2.0)
         parts.append(_visual_marker(
-            f"route_seg_{i}", (x0 + x1) / 2.0, (y0 + y1) / 2.0,
+            f"route_seg_{i}", mx, my,
             math.atan2(dy, dx), length, 0.07, 0.02, 0.025, yellow))
     parts.append(_robot_inline())
     parts.append("</world></sdf>\n")

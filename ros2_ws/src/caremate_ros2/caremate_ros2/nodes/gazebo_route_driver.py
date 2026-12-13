@@ -4,7 +4,7 @@ import math
 from rclpy.node import Node
 from std_msgs.msg import Float64
 
-from caremate_ros2.core.home_map import GAZEBO_WAYPOINTS
+from caremate_ros2.core.home_map import GAZEBO_SHIFT_X, GAZEBO_SHIFT_Y, GAZEBO_WAYPOINTS
 from caremate_ros2.core.motion_model import wrap
 from caremate_ros2.ros_utils import run
 
@@ -52,8 +52,9 @@ class GazeboRouteDriver(Node):
     def _send(self):
         x, y, path_yaw, _name = self._at(self.s)
         self.yaw += wrap(path_yaw - self.yaw)
-        self.px.publish(Float64(data=x))
-        self.py.publish(Float64(data=y))
+        # Same shift as the world file, so the robot stays on the centered floor.
+        self.px.publish(Float64(data=x - GAZEBO_SHIFT_X))
+        self.py.publish(Float64(data=y - GAZEBO_SHIFT_Y))
         self.pyaw.publish(Float64(data=self.yaw))
 
     def _tick(self):
