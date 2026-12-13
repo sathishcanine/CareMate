@@ -21,15 +21,24 @@ WALL_HEIGHT = 2.45
 FURNITURE_HEIGHT = 0.78
 CLUTTER_HEIGHT = 0.92
 
-# Shell walls (match ``_build_static``)
+# Shell walls (match ``_build_static``). Partition is split around the two doorways.
 STRUCTURAL_WALLS: Dict[str, Rect] = {
     "outer_south": (0.0, 0.0, WIDTH_M, WALL),
     "outer_north": (0.0, HEIGHT_M - WALL, WIDTH_M, HEIGHT_M),
     "outer_west":  (0.0, 0.0, WALL, HEIGHT_M),
     "outer_east":  (WIDTH_M - WALL, 0.0, WIDTH_M, HEIGHT_M),
-    "living_partition": (0.0, 4.20, WIDTH_M, 4.20 + WALL),
+    "partition_west":     (0.0, 4.20, 1.00, 4.20 + WALL),   # left of bedroom door
+    "partition_mid":      (1.90, 4.20, 6.20, 4.20 + WALL),  # between doors
+    "partition_east":     (7.00, 4.20, WIDTH_M, 4.20 + WALL),
     "bed_bath": (5.00, 4.30, 5.00 + WALL, HEIGHT_M),
 }
+
+# Openings in the living/bedroom partition (x0, y0, x1, y1)
+DOORWAYS: Dict[str, Rect] = {
+    "bedroom door":  (1.00, 4.20, 1.90, 4.20 + WALL),
+    "bathroom door": (6.20, 4.20, 7.00, 4.20 + WALL),
+}
+DOOR_LINTEL_Z0 = 2.05          # opening height ~2.05 m, lintel above that
 
 FURNITURE: Dict[str, Rect] = {
     "sofa":            (0.30, 0.30, 2.40, 1.05),

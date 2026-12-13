@@ -14,7 +14,7 @@ from caremate_ros2.core.motion_model import compose, corrupt_odometry, decompose
 from caremate_ros2.core.particle_filter import FilterConfig, ParticleFilter
 from caremate_ros2.core.route import build_route
 from caremate_ros2.core.sensor_model import LidarSpec, LikelihoodField, simulate_scan, valid_beams
-from caremate_ros2.ros_utils import LATCHED, pose_msg, run, transform
+from caremate_ros2.ros_utils import LATCHED, pose_msg, run, transform, yaw_to_quat
 
 
 class MedicationSim(Node):
@@ -45,6 +45,7 @@ class MedicationSim(Node):
         self.pub_odom = self.create_publisher(Odometry, "/odom", 10)
         self.pub_particles = self.create_publisher(PoseArray, "/particles", 10)
         self.pub_particle_vis = self.create_publisher(Marker, "/caremate/particle_markers", 10)
+        self.pub_robot_vis = self.create_publisher(MarkerArray, "/caremate/robot_vis", 10)
         self.pub_metrics = self.create_publisher(String, "/caremate/metrics", 10)
         self.pub_markers = self.create_publisher(MarkerArray, "/caremate/sim_markers", LATCHED)
 
@@ -62,11 +63,12 @@ class MedicationSim(Node):
         k = self.idx
         self.idx += 1
         truth = np.array([self.steps[k].x, self.steps[k].y, self.steps[k].th])
-        p_prev = np.array([self.steps[k - 1].x, self.steps[k - 1].y, self.steps[k - 1].th])
-        u_true = decompose(p_prev, truth)
-        noise = floor_at(p_prev[0], p_prev[1])
-        u_odom = corrupt_odometry(u_true, noise, self.rng_odom) if any(u_true) else (0.0, 0.0, 0.0)
-        self.odom = compose(self.odom[None], *u_odom)[0]
+        if k > 0:
+            p_prev = np.array([self.steps[k - 1].x, self.steps[k - 1].y, self.steps[k - 1].th])
+            u_true = decompose(p_prev, truth)
+            noise = floor_at(p_prev[0], p_prev[1])
+            u_odom = corrupt_odometry(u_true, noise, self.rng_odom) if any(u_true) else (0.0, 0.0, 0.0)
+            self.odom = compose(self.odom[None], *u_odom)[0]
 
         stamp = self.get_clock().now().to_msg()
         z = simulate_scan(self.home, truth, self.spec, self.rng_scan)
@@ -88,7 +90,8 @@ class MedicationSim(Node):
         self.pub_odom.publish(self._odom_msg(self.odom, stamp))
         self.pub_particles.publish(self._particles_msg(stamp))
         self.pub_particle_vis.publish(self._particle_marker(stamp))
-        if k == 1:
+        self.pub_robot_vis.publish(self._robot_vis(stamp, truth))
+        if k <= 1:
             self.pub_markers.publish(self._legend_markers(stamp))
 
     def _scan_msg(self, ranges, stamp) -> LaserScan:
@@ -135,6 +138,26 @@ class MedicationSim(Node):
             c = ColorRGBA(r=0.1, g=0.55 + 0.4 * t, b=0.95, a=0.35 + 0.5 * t)
             m.colors.append(c)
         return m
+
+    def _robot_vis(self, stamp, truth) -> MarkerArray:
+        """Always-visible CareMate (markers in map) so RViz does not depend on URDF/TF."""
+        ma = MarkerArray()
+        q = yaw_to_quat(float(truth[2]))
+        parts = [
+            ("base", Marker.CYLINDER, 0.0, 0.11, 0.48, 0.48, 0.22, 0.72, 0.78, 0.68),
+            ("body", Marker.CUBE, 0.42, 0.55, 0.38, 0.28, 0.70, 0.97, 0.98, 0.99),
+            ("screen", Marker.CUBE, 0.78, 0.88, 0.04, 0.22, 0.16, 0.30, 0.72, 0.95),
+        ]
+        for i, (ns, mtype, z, zc, sx, sy, sz, r, g, b) in enumerate(parts):
+            m = Marker()
+            m.header.frame_id, m.header.stamp = "map", stamp
+            m.ns, m.id, m.type, m.action = "robot", i, mtype, Marker.ADD
+            m.pose.position.x, m.pose.position.y, m.pose.position.z = float(truth[0]), float(truth[1]), zc
+            m.pose.orientation = q
+            m.scale.x, m.scale.y, m.scale.z = sx, sy, sz
+            m.color.r, m.color.g, m.color.b, m.color.a = r, g, b, 1.0
+            ma.markers.append(m)
+        return ma
 
     def _publish_tf(self, stamp, truth, odom, est):
         # base_link = ground-truth pose (scan + RobotModel stay on the floor plan)

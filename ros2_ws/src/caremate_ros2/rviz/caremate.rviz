@@ -28,9 +28,18 @@ Visualization Manager:
       Enabled: true
       Topic:
         Value: /caremate/route_markers
+    - Class: rviz_default_plugins/MarkerArray
+      Name: RobotVis
+      Enabled: true
+      Topic:
+        Value: /caremate/robot_vis
     - Class: rviz_default_plugins/RobotModel
       Name: RobotModel
       Enabled: true
+      Description Source: Topic
+      Description Topic:
+        Value: /robot_description
+        Durability Policy: Transient Local
     - Class: rviz_default_plugins/LaserScan
       Name: LaserScan
       Enabled: true
@@ -53,7 +62,7 @@ Visualization Manager:
         Value: /particles
     - Class: rviz_default_plugins/TF
       Name: TF
-      Enabled: true
+      Enabled: false
       Show Names: false
       Frame Timeout: 15
   Global Options:

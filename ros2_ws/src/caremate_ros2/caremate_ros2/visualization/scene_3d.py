@@ -5,6 +5,8 @@ from visualization_msgs.msg import Marker, MarkerArray
 
 from caremate_ros2.core.home_map import (
     CLUTTER,
+    DOOR_LINTEL_Z0,
+    DOORWAYS,
     FURNITURE,
     HEIGHT_M,
     STRUCTURAL_WALLS,
@@ -18,14 +20,14 @@ from caremate_ros2.core.home_map import (
 RGBA = Tuple[float, float, float, float]
 
 
-def _box(mid: int, ns: str, stamp, rect, height: float, rgba: RGBA) -> Marker:
+def _box(mid: int, ns: str, stamp, rect, height: float, rgba: RGBA, z0: float = 0.0) -> Marker:
     x0, y0, x1, y1 = rect
     m = Marker()
     m.header.frame_id, m.header.stamp = "map", stamp
     m.ns, m.id, m.type, m.action = ns, mid, Marker.CUBE, Marker.ADD
     m.pose.position.x = (x0 + x1) / 2.0
     m.pose.position.y = (y0 + y1) / 2.0
-    m.pose.position.z = height / 2.0
+    m.pose.position.z = z0 + height / 2.0
     m.pose.orientation.w = 1.0
     m.scale.x = max(x1 - x0, 0.02)
     m.scale.y = max(y1 - y0, 0.02)
@@ -50,8 +52,27 @@ def build_scene_3d(home: HomeMap, stamp) -> MarkerArray:
     mid += 1
 
     wall_color: RGBA = (0.88, 0.89, 0.90, 0.95)
+    lintel_color: RGBA = (0.75, 0.76, 0.78, 1.0)
     for _, rect in STRUCTURAL_WALLS.items():
         out.markers.append(_box(mid, "walls", stamp, rect, WALL_HEIGHT, wall_color))
+        mid += 1
+    # Doorways: gap in the wall + lintel above ~2.05 m (open door, not a slab)
+    for name, rect in DOORWAYS.items():
+        lintel_h = WALL_HEIGHT - DOOR_LINTEL_Z0
+        out.markers.append(_box(mid, "lintels", stamp, rect, lintel_h, lintel_color, z0=DOOR_LINTEL_Z0))
+        mid += 1
+        label = Marker()
+        label.header.frame_id, label.header.stamp = "map", stamp
+        label.ns, label.id, label.type, label.action = "door_labels", mid, Marker.TEXT_VIEW_FACING, Marker.ADD
+        label.pose.position.x = (rect[0] + rect[2]) / 2.0
+        label.pose.position.y = rect[1] - 0.18
+        label.pose.position.z = 1.2
+        label.pose.orientation.w = 1.0
+        label.scale.z = 0.14
+        label.color.r = label.color.g = label.color.b = 0.15
+        label.color.a = 1.0
+        label.text = name
+        out.markers.append(label)
         mid += 1
 
     furn_color: RGBA = (0.68, 0.62, 0.55, 0.92)
