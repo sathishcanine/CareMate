@@ -16,7 +16,7 @@ def _setup(context, *args, **kwargs):
         scenario = "obstructed"
     world = os.path.join(pkg, "worlds", f"caremate_{scenario}.sdf")
     robot_sdf = os.path.join(pkg, "models", "caremate_robot", "model.sdf")
-    rviz_cfg = os.path.join(pkg, "rviz", "caremate.rviz")
+    rviz_cfg = os.path.join(pkg, "rviz", "caremate_gazebo.rviz")
     gz_launch = os.path.join(
         get_package_share_directory("ros_gz_sim"), "launch", "gz_sim.launch.py")
     return [
@@ -50,6 +50,12 @@ def _setup(context, *args, **kwargs):
         Node(package="caremate_ros2", executable="caremate_gazebo_driver", output="screen"),
         Node(package="caremate_ros2", executable="caremate_gazebo_scan_logger", output="screen",
              parameters=[{"scenario": scenario}]),
+        Node(
+            package="tf2_ros",
+            executable="static_transform_publisher",
+            name="laser_tf",
+            arguments=["0.10", "0", "0.16", "0", "0", "0", "base_link", "laser_link"],
+        ),
         Node(package="rviz2", executable="rviz2", output="screen",
              arguments=["-d", rviz_cfg]),
     ]
