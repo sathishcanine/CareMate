@@ -25,13 +25,14 @@ class Step:
     label: str      # waypoint being approached, or "pause:<name>"
 
 
-def build_route(dt: float = 0.05) -> List[Step]:
+def build_route(dt: float = 0.05, waypoints=None) -> List[Step]:
+    waypoints = WAYPOINTS if waypoints is None else waypoints
     steps: List[Step] = []
     t = 0.0
-    x, y = WAYPOINTS[0][1], WAYPOINTS[0][2]
-    th = float(np.arctan2(WAYPOINTS[1][2] - y, WAYPOINTS[1][1] - x))
+    x, y = waypoints[0][1], waypoints[0][2]
+    th = float(np.arctan2(waypoints[1][2] - y, waypoints[1][1] - x))
     steps.append(Step(t, x, y, th, "start"))
-    for name, gx, gy in WAYPOINTS[1:]:
+    for name, gx, gy in waypoints[1:]:
         target = float(np.arctan2(gy - y, gx - x))
         while abs(wrap(target - th)) > 1e-3:                     # turn in place
             dth = float(np.clip(wrap(target - th), -TURN_RATE * dt, TURN_RATE * dt))

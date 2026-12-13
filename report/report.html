@@ -1,149 +1,99 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>CareMate ROS 2 — AIML ZG528 Assignment 1 Part A</title>
+<title>CareMate — AIML ZG528 Assignment 1 Part A</title>
 <style>
-@page { size: A4; margin: 10mm 12mm 9mm 12mm; }
-body { font-family: Georgia, serif; font-size: 8.05pt; line-height: 1.22; color: #191919; margin: 0; }
-h1 { font-family: Helvetica, sans-serif; font-size: 12pt; margin: 0 0 1mm 0; }
-h2 { font-family: Helvetica, sans-serif; font-size: 9.4pt; margin: 2.2mm 0 1mm 0;
-     border-bottom: 0.5pt solid #bbb; padding-bottom: 0.5mm; }
-h3 { font-family: Helvetica, sans-serif; font-size: 8.5pt; margin: 1.5mm 0 0.6mm 0; }
-p { margin: 0 0 1.1mm 0; text-align: justify; }
-table { border-collapse: collapse; width: 100%; font-size: 7.4pt; margin: 0.6mm 0 1.2mm 0; }
-th { text-align: left; background: #f2f4f7; border-bottom: 0.6pt solid #999; padding: 0.6mm 1mm; }
-td { border-bottom: 0.4pt solid #ddd; padding: 0.6mm 1mm; vertical-align: top; }
-td.n { text-align: right; }
-.head { border-bottom: 1.2pt solid #191919; padding-bottom: 1mm; margin-bottom: 1.4mm; }
-.head .sub { font-family: Helvetica, sans-serif; font-size: 7.3pt; color: #555; }
-figure { margin: 0.8mm 0 1.2mm 0; page-break-inside: avoid; text-align: center; }
+@page { size: A4; margin: 11mm 12mm 10mm 12mm; }
+body { font-family: Georgia, serif; font-size: 9pt; line-height: 1.28; color: #191919; margin: 0; }
+h1 { font-family: Helvetica, sans-serif; font-size: 13.5pt; margin: 0 0 1mm 0; }
+h2 { font-family: Helvetica, sans-serif; font-size: 10.5pt; margin: 3mm 0 1.2mm 0;
+     border-bottom: 0.6pt solid #bbb; padding-bottom: 0.4mm; }
+h3 { font-family: Helvetica, sans-serif; font-size: 9.2pt; margin: 1.6mm 0 0.6mm 0; }
+p { margin: 0 0 1.3mm 0; text-align: justify; }
+table { border-collapse: collapse; width: 100%; font-size: 8pt; margin: 0.8mm 0 1.4mm 0; }
+th { text-align: left; background: #f2f4f7; border-bottom: 0.6pt solid #999; padding: 0.7mm 1.2mm; }
+td { border-bottom: 0.3pt solid #ddd; padding: 0.6mm 1.2mm; vertical-align: top; }
+td:nth-child(2) { white-space: nowrap; }
+td.n { text-align: right; font-variant-numeric: tabular-nums; }
+.head { border-bottom: 1.4pt solid #191919; padding-bottom: 1.2mm; margin-bottom: 1.6mm; }
+.head .sub { font-family: Helvetica, sans-serif; font-size: 8pt; color: #444; }
+figure { margin: 0.6mm 0 1.2mm 0; page-break-inside: avoid; }
 figure img { width: 100%; }
-figcaption { font-family: Helvetica, sans-serif; font-size: 6.7pt; color: #555; text-align: left; }
-.row { display: flex; gap: 3mm; }
-.c55 { width: 55%; } .c45 { width: 45%; } .c50 { width: 50%; } .c48 { width: 48%; } .c52 { width: 52%; } .c33 { width: 33%; }
+figcaption { font-family: Helvetica, sans-serif; font-size: 7.4pt; color: #333; margin-top: 0.4mm; }
+.row { display: flex; gap: 3.5mm; align-items: flex-start; }
+.c33 { width: 33.3%; }
 .page-break { page-break-before: always; }
-.small { font-size: 7pt; color: #555; }
 .key { font-family: Helvetica, sans-serif; font-weight: bold; }
 </style></head>
 <body>
 <div class="head">
-<h1>CareMate — Autonomous Personal Assistant Robot (ROS 2)</h1>
-<div class="sub">BITS Pilani WILP · AIML ZG528 · Assignment 1 Part A · Modules 1–2<br>
-Environment: homes and assisted-living · Users: elderly living independently<br>
-<b>Pairing: M2 odometry + S2 likelihood field · Tools: ROS 2 Jazzy, RViz, Python nodes</b></div>
+<h1>CareMate — medication round in an assisted-living flat</h1>
+<div class="sub">BITS Pilani WILP · AIML ZG528 · Assignment 1, Part A<br>
+<b>M2 odometry motion model + S2 likelihood field</b> · ROS 2 Jazzy · Gazebo Harmonic · seed 528</div>
 </div>
 <table>
 <tr><th>BITS ID</th><th>Name</th><th>BITS ID</th><th>Name</th></tr>
 <tr><td>2025aa05040</td><td>Sridhar S</td><td>2025aa05411</td><td>Pulivarthi Hima Pavan</td></tr>
 <tr><td>2025aa05322</td><td>Finley Saxon Lobo H.</td><td>2025aa05589</td><td>Rayasam Aditya</td></tr>
-<tr><td>2025aa05083</td><td>Satish Kumar R</td><td colspan="2" class="small">All members contributed.</td></tr>
+<tr><td>2025aa05083</td><td>Satish Kumar R</td><td colspan="2">All five members contributed to Part A.</td></tr>
 </table>
 
-<h2>1. Robot System Description</h2>
-<div class="row">
-<div class="c55">
-<h3>1(a) Type, function, environment</h3>
-<p><span class="key">Type.</span> CareMate is a differential-drive indoor service robot (0.42 m footprint,
-1.15 m mast, 2 kg tray, 0.6 m/s max speed, 0.25 m/s near people). No manipulator arm: tray and cup
-holder only, to limit risk around frail users.</p>
-<p><span class="key">Function.</span> Timed <b>medication-and-water round</b>: dock → living area → kitchen
-→ resident recliner → dock, with spoken reminder and dose check. Secondary: night escort, fall alert,
-carer video link.</p>
-<p><span class="key">Environment.</span> Modelled 9 m × 7 m assisted-living flat (Fig. 1). Furniture moves,
-walking aids appear in paths, pile rug causes slip, glass/mirror cause LiDAR dropouts, no GNSS, low light at night.</p>
-<h3>1(b) Sensors</h3>
+<h2>1. The robot</h2>
+<p><span class="key">Type.</span> CareMate is a differential-drive indoor robot: 0.42 m body, 1.15 m mast, a 2 kg tray and a cup holder, and no arm. Cruise speed is 0.35 m/s and drops to 0.20 m/s on the last 1.2 m before the recliner.</p>
+<p><span class="key">Function.</span> The job is a timed medication-and-water round. The robot leaves the dock, passes the living room, reaches the kitchen counter, returns by the recliner, and docks again. At the kitchen and the recliner it pauses for a spoken reminder and a dose check. The same platform can escort at night, raise a fall alert, and open a video link to a carer. It does not lift the resident.</p>
+<p><span class="key">Environment.</span> A 9 m × 7 m assisted-living flat. Walls and fixed furniture are on the map installed with the robot. Chairs, a rollator, a laundry basket and the resident move from day to day. A pile rug makes the wheels slip. A glass balcony door and a wardrobe mirror return no LiDAR echo. There is no GNSS, and the night rounds are dark.</p>
+
+<h3>Sensors</h3>
 <table>
-<tr><th>Class</th><th>Sensor</th><th>Justification</th></tr>
-<tr><td>Proprio.</td><td>Wheel encoders</td><td>Yield (δ<sub>rot1</sub>, δ<sub>trans</sub>, δ<sub>rot2</sub>) for M2; work in darkness and when the LiDAR is blocked by a person.</td></tr>
-<tr><td>Proprio.</td><td>IMU</td><td>Detects rug slip (gyro vs encoders); tilt/collision when a resident leans on the mast.</td></tr>
-<tr><td>Extero.</td><td>2-D LiDAR (25 cm)</td><td>Feeds S2; scans chair/walker legs; works on night bathroom trips.</td></tr>
-<tr><td>Extero.</td><td>RGB-D camera</td><td>People, spills, glass; depth for a recommended dynamic-obstacle layer.</td></tr>
+<tr><th>Class</th><th>Sensor</th><th>Why this robot needs it</th></tr>
+<tr><td>Proprioceptive</td><td>Wheel encoders</td><td>They report the motion that actually happened, as the three odometry increments of M2. They keep working when a person blocks the LiDAR or the room is dark.</td></tr>
+<tr><td>Proprioceptive</td><td>IMU</td><td>Gyro against the encoders flags slip on the rug. Tilt flags a resident leaning on the mast.</td></tr>
+<tr><td>Exteroceptive</td><td>2-D LiDAR</td><td>181 beams over 270°. This is the input to S2. It sees chair legs and the rollator, and it works on the night round.</td></tr>
+<tr><td>Exteroceptive</td><td>RGB-D camera</td><td>It sees people, spills and glass, which a 2-D scan misses, and it supplies a dynamic-obstacle layer.</td></tr>
 </table>
-</div>
-<div class="c45">
-<figure><img src="figures/fig1_map_route.png" alt="map">
-<figcaption><b>Fig. 1</b> Stored map and 14.34 m medication route.</figcaption></figure>
-</div>
-</div>
 
-<div class="page-break"></div>
-<h2>2. Motion Model Implementation</h2>
-<h3>2(a) M2 + S2 — justification</h3>
-<p><span class="key">Motion (M2).</span> CareMate rarely executes a constant commanded velocity: it stops for
-residents, replans, and slows near the recliner. Encoders report <i>executed</i> motion, so M2 fits better
-than M1. We model hard floor vs living-room rug (higher α and 3% systematic slip outside α).</p>
-<p><span class="key">Sensor (S2).</span> Small cluttered flat (mean free distance 0.39 m to nearest mapped obstacle).
-Likelihood field = smooth pose scoring + table lookup (≈73× faster than beam model in our run, Fig. 6) +
-z<sub>rand</sub> floor per beam.</p>
-<p><span class="key">Failure.</span> S2 ignores occlusion: unmapped clutter (rollator, chair, resident) shortens beams;
-the filter can stay confident but wrong (Fig. 7). Glass drops 9+ beams every scan. <i>Recommended:</i> beam rejection,
-RGB-D dynamic layer, IMU slip scaling, agreement threshold → slow down.</p>
-<p><span class="key">Discarded M1+S1.</span> M1 mismatched; S1 beam model implemented for comparison — 73× slower,
-rougher surface; slightly better clutter robustness (−0.035 vs −0.126 nats/beam) thanks to p<sub>short</sub>.</p>
-<figure><img src="figures/fig6_surface_comparison.png" alt="surfaces">
-<figcaption><b>Fig. 6</b> Log-likelihood over pose: S2 smooth single peak; S1 speckled, two peaks.</figcaption></figure>
-
-<h3>2(b) Uncertainty and dual-scenario scan</h3>
+<p>Figure 1 is the clear flat in Gazebo Harmonic. The yellow line is the round the robot drives. The four objects studied in Section 2 are not in this world: they were left out so the body can complete the loop without snagging. The bedroom is walled off; the route stays in the living room.</p>
 <div class="row">
-<div class="c50">
-<p>400 particles, M2 along the route (seed 528): final dead-reckoning error
-<b>0.245 m mean / 0.474 m p95</b> (1.7% of distance) — too large for tray hand-over without S2 correction.
-Rug interval shaded in Fig. 3.</p>
-<figure><img src="figures/fig2_motion_dispersion.png" alt="dispersion">
-<figcaption><b>Fig. 2</b> Sampled M2 trajectories.</figcaption></figure>
+<div class="c33"><figure><img src="figures/fig8a_gz_kitchen.jpg" alt="Robot at the kitchen tip of the yellow loop">
+<figcaption><b>Fig. 1a</b> Kitchen tip. The robot is on the yellow line, short of the counter.</figcaption></figure></div>
+<div class="c33"><figure><img src="figures/fig8b_gz_return.jpg" alt="Robot on the south return lane">
+<figcaption><b>Fig. 1b</b> South return, with a gap between the outbound and return lanes.</figcaption></figure></div>
+<div class="c33"><figure><img src="figures/fig8c_gz_dock.jpg" alt="Robot at the west end of the loop">
+<figcaption><b>Fig. 1c</b> West end, turning back toward the dock.</figcaption></figure></div>
 </div>
-<div class="c50">
-<figure><img src="figures/fig3_error_growth.png" alt="error">
-<figcaption><b>Fig. 3</b> Error vs distance.</figcaption></figure>
-<p class="small"><b>Scenarios</b> at the same pose in the living room: <b>A</b> world = stored map;
-<b>B</b> adds four unmapped objects (rollator, basket, chair, resident).</p>
-</div>
-</div>
-<figure><img src="figures/fig4_scan_scenarios.png" alt="scans" style="width:92%">
-<figcaption><b>Fig. 4</b> One LiDAR scan under A and B.</figcaption></figure>
 
-<div class="page-break"></div>
-<div class="row">
-<div class="c48">
-<figure><img src="figures/fig5_per_beam.png" alt="beams">
-<figcaption><b>Fig. 5</b> 37 beams collapse under B; others unchanged.</figcaption></figure>
+<h2>2. Motion model and sensor model</h2>
+<p><span class="key">Why M2, not M1.</span> CareMate stops for a resident, slows at the recliner, and pauses at the kitchen. A velocity command is therefore a poor record of what the wheels did. M2 (Thrun, Burgard and Fox, Table 5.6) takes the encoder increments (δ<sub>rot1</sub>, δ<sub>trans</sub>, δ<sub>rot2</sub>) and samples the pose that those increments could have produced. Hard floor and the pile rug use different noise; the rug adds 3% systematic slip. M1 was discarded because it treats the commanded velocity as the motion.</p>
+<p><span class="key">Why S2, not S1.</span> The stored map is tight: the mean distance from a cell to the nearest occupied cell is 0.38 m, so a beam endpoint is usually close to a surface. S2 (Table 6.3) scores a pose by looking up that distance. On a 31 × 31 window around the living-room stop, S2 takes <b>2.4 ms</b> and S1 takes <b>154.2 ms</b>. S1 was run only as the comparison. Its likelihood also falls when unmapped objects appear (0.700 to 0.036 nats per beam), and it is too slow for the scan rate. Figure 2 is that window.</p>
+<figure><img src="figures/fig6_surface_comparison.png" alt="S2 and S1 likelihood surfaces">
+<figcaption><b>Fig. 2</b> Log-likelihood of scan A over a 0.9 m × 0.9 m window at the living-room stop. Both models peak on the true pose. The difference used for the decision is the time.</figcaption></figure>
+
+<h3>Uncertainty along the round</h3>
+<p>Four hundred particles are propagated with M2 along the same yellow loop, length <b>10.31 m</b>, seed 528. At the dock the mean position error is <b>0.207 m</b> and the 95th percentile is <b>0.368 m</b>, which is 2.01% of the distance travelled. That is too coarse for placing a cup in a hand, so the LiDAR update is required. The shaded interval in Fig. 3 is the stretch that crosses the pile rug.</p>
+<figure><img src="figures/fig3_error_growth.png" alt="Dead-reckoning error against distance">
+<figcaption><b>Fig. 3</b> Mean position error of the 400 particles (line) and the 5th–95th percentile (band). Orange marks samples on the rug.</figcaption></figure>
+
+<h3>One pose, two scans</h3>
+<p>Both scans are taken at the living-room vertex of that same loop, <b>(3.80 m, 3.35 m)</b>. <b>A</b> is the installed map: walls and fixed furniture only. <b>B</b> is the same pose after four objects that are not on that map are placed in the room: a parked rollator, a laundry basket, a dining chair moved off its place, and a standing resident. The lines in Fig. 4 are the geometric hits. A line ends on the first occupied cell, and the walls are drawn on top of the lines, so a beam is not shown crossing a wall. A beam that continues past the partition at y = 4.2 m goes through a doorway. The numbers in the table use these same rays plus the 1.5 cm ranging noise of the sensor model. Gazebo (Fig. 1) is scenario A only.</p>
+<figure><img src="figures/fig4_scan_scenarios.png" alt="Clear and obstructed LiDAR scans">
+<figcaption><b>Fig. 4</b> Left: the scan matches the installed map. Right: orange cells are the four objects the map does not contain. Beams stop on those cells.</figcaption></figure>
+
+<figure><img src="figures/fig5_per_beam.png" alt="Per-beam agreement">
+<figcaption><b>Fig. 5</b> Agreement of each returned beam with the installed map. The dips are the 28 beams that hit an unmapped object.</figcaption></figure>
 <table>
-<tr><th>Metric</th><th class="n">A</th><th class="n">B</th></tr>
-<tr><td>Beams scored</td><td class="n">180</td><td class="n">180</td></tr>
-<tr><td>Corrupted beams</td><td class="n">0</td><td class="n">37</td></tr>
-<tr><td>Agreement p/p<sub>max</sub></td><td class="n">0.991</td><td class="n">0.789</td></tr>
-<tr><td>Mean log p / beam</td><td class="n">+0.869</td><td class="n">−0.126</td></tr>
-<tr><td>MCL pose error</td><td class="n">2.9 cm</td><td class="n">6.5 cm</td></tr>
-<tr><td>N<sub>eff</sub></td><td class="n">30</td><td class="n">43</td></tr>
+<tr><th>Quantity (seed 528)</th><th class="n">A, map matches the room</th><th class="n">B, four unmapped objects</th></tr>
+<tr><td>Beams that returned a range</td><td class="n">175</td><td class="n">175</td></tr>
+<tr><td>Beams whose agreement falls by half or more</td><td class="n">0</td><td class="n">28</td></tr>
+<tr><td>Mean agreement, p / p<sub>max</sub></td><td class="n">0.991</td><td class="n">0.834</td></tr>
+<tr><td>Mean log probability per beam (S2)</td><td class="n">+0.869</td><td class="n">+0.097</td></tr>
+<tr><td>Mean log probability per beam (S1, not used)</td><td class="n">+0.700</td><td class="n">+0.036</td></tr>
+<tr><td>Weighted-mean pose error, 600 particles</td><td class="n">3.1 cm</td><td class="n">7.6 cm</td></tr>
+<tr><td>Effective sample size N<sub>eff</sub></td><td class="n">35.3</td><td class="n">20.5</td></tr>
 </table>
-<p>The local drop in agreement matches §2(a): damage is beam-local; N<sub>eff</sub> rises because corrupted
-beams flatten weights; accuracy worsens while spread looks healthy — wrong but confident.</p>
-</div>
-<div class="c52">
-<figure><img src="figures/fig7_particle_weighting.png" alt="pf">
-<figcaption><b>Fig. 7</b> Same prior weighted by scan A vs B.</figcaption></figure>
-<p class="small"><b>ROS 2 + RViz</b> (BITS Jazzy VM). Launch:
-<code>ros2 launch caremate_ros2 caremate_assignment.launch.py scenario:=obstructed</code>.
-Numbers in the table are from the same models (seed 528), not overlaid on the live view.</p>
-</div>
-</div>
-<div class="row">
-<div class="c33"><figure><img src="figures/fig8a_rviz_kitchen_crop.jpg" alt="kitchen">
-<figcaption><b>Fig. 8a</b> Kitchen stop.</figcaption></figure></div>
-<div class="c33"><figure><img src="figures/fig8b_rviz_recliner_crop.jpg" alt="recliner">
-<figcaption><b>Fig. 8b</b> Recliner hand-over.</figcaption></figure></div>
-<div class="c33"><figure><img src="figures/fig8c_rviz_dock_crop.jpg" alt="dock">
-<figcaption><b>Fig. 8c</b> Return toward dock.</figcaption></figure></div>
-</div>
+<p><span class="key">What fails, and it matches the table.</span> S2 has no explicit model of a short reading. In B, 28 beams end on an object the map does not know, so their agreement collapses (Fig. 5) and the mean log probability falls from +0.869 to +0.097. The same prior, reweighted, moves from 3.1 cm error to 7.6 cm, and N<sub>eff</sub> falls from 35.3 to 20.5 because the surviving weight sits on fewer particles (Fig. 6). Glass is a second, separate failure: those beams return no range and are not among the 175. The rug is the motion-side failure already shown in Fig. 3. Not in this run, and named so the limit is clear: drop the beams whose agreement collapses, keep an RGB-D layer for a person who is not one of the four boxes, scale the M2 noise from the IMU when the rug slips, and slow the tray when the scan-wide agreement falls.</p>
+<figure><img src="figures/fig7_particle_weighting.png" alt="Particle weights under the two scans">
+<figcaption><b>Fig. 6</b> The same 600-particle prior. The black plus is the true pose. Colour is the weight under that scan; the cross is the weighted mean.</figcaption></figure>
 
-<h2>3. Workplace Evaluation</h2>
-<p>On <b>performance</b>, M2+S2 holds pose to about 3 cm with a clean scan and 6.5 cm with daily clutter,
-on one CPU budget because S2 avoids ray casting. On <b>safety</b>, a 20% agreement drop is visible in one scan,
-so CareMate can slow, re-scan, and log the event for ISO 13482 care-robot risk records; RGB-D exclusion and bumpers
-remain required for unmapped people. On <b>productivity</b>, reliable sub-10 cm delivery lets one carer supervise
-many flats; agreement and slip logs flag rearranged rooms early. CareMate does not replace carers — it handles routine
-rounds so attention goes to residents who need judgement.</p>
-
-<p class="small"><b>Reproducibility.</b> Notebook <code>CareMate_Assignment1_PartA.ipynb</code>;
-<code>scripts/generate_assignment_outputs.py</code>; ROS nodes in <code>ros2_ws</code>; seed 528 →
-<code>report/results.json</code>. Thrun et al., <i>Probabilistic Robotics</i> Tables 5.6 & 6.3.</p>
+<h2>3. Workplace</h2>
+<p>On performance, a clean scan holds the pose to 3.1 cm and S2 scores the pose window in 2.4 ms, while the four unmapped objects move that error to 7.6 cm. On safety, those 28 beams are visible in a single scan, so the tray can slow and the event can be logged; a person who is not one of those returns still needs the camera and a bumper. On productivity, a hand-over inside 10 cm is what lets one carer supervise the round in more than one flat, and the agreement drop is the record that the room was rearranged. CareMate runs that round. It does not replace the carer.</p>
+<p>Every number above is written by <code>scripts/generate_assignment_outputs.py</code> into <code>report/results.json</code> at seed 528, using the same M2 and S2 code as the ROS 2 nodes, on the yellow loop of Fig. 1. The notebook <code>CareMate_Assignment1_PartA.ipynb</code> reruns that script. Gazebo: <code>ros2 launch caremate_ros2 caremate_gazebo.launch.py scenario:=obstructed</code>, then press Play. Thrun, Burgard and Fox, <i>Probabilistic Robotics</i>, Tables 5.6 and 6.3.</p>
 </body></html>

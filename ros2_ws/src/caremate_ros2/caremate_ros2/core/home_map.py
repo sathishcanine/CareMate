@@ -61,7 +61,7 @@ CLUTTER: Dict[str, Rect] = {
     "rollator (parked)":      (4.75, 1.20, 5.15, 1.60),
     "laundry basket":         (5.30, 3.55, 5.70, 3.95),
     "dining chair (moved)":   (6.30, 2.95, 6.70, 3.35),
-    "resident standing":      (6.40, 3.80, 6.80, 4.15),
+    "resident standing":      (6.40, 3.45, 6.80, 3.80),
 }
 # Gazebo demo loop: omit clutter so the robot cannot snag. RViz still uses CLUTTER.
 GAZEBO_SKIP_CLUTTER = set(CLUTTER.keys())

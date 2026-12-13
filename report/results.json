@@ -1,34 +1,40 @@
 {
-  "pairing": "M2 odometry + S2 likelihood field (ROS 2 + RViz)",
-  "round_length_m": 14.34,
+  "pairing": "M2 odometry + S2 likelihood field",
+  "loop": "gazebo yellow loop",
+  "eval_pose_m": [
+    3.8,
+    3.35
+  ],
+  "mean_cell_dist_m": 0.38,
+  "round_length_m": 10.31,
   "odometry": {
-    "mean_err_m": 0.245,
-    "p95_err_m": 0.474,
-    "pct_of_distance": 1.71
+    "mean_err_m": 0.207,
+    "p95_err_m": 0.368,
+    "pct_of_distance": 2.01
   },
   "likelihood_field": {
     "A_agreement": 0.991,
-    "B_agreement": 0.789,
+    "B_agreement": 0.834,
     "A_mean_logp": 0.869,
-    "B_mean_logp": -0.126,
-    "corrupted_beams": 37,
-    "beams_scored": 180
+    "B_mean_logp": 0.097,
+    "corrupted_beams": 28,
+    "beams_scored": 175
   },
   "beam_model": {
-    "A_mean_logp": 0.699,
-    "B_mean_logp": -0.035,
-    "lf_ms": 2.3,
-    "beam_ms": 151.2,
-    "slowdown_x": 66.0
+    "A_mean_logp": 0.7,
+    "B_mean_logp": 0.036,
+    "lf_ms": 2.2,
+    "beam_ms": 139.2,
+    "slowdown_x": 63.5
   },
   "particle_filter": {
     "A": {
-      "ess": 29.7,
-      "err_cm": 2.9
+      "ess": 35.3,
+      "err_cm": 3.1
     },
     "B": {
-      "ess": 42.8,
-      "err_cm": 6.5
+      "ess": 20.5,
+      "err_cm": 7.6
     }
   }
 }

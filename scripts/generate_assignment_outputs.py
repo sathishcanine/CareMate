@@ -22,7 +22,7 @@ os.makedirs(FIGDIR, exist_ok=True)
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.patches import Ellipse  # noqa: E402
 
-from caremate_ros2.core.home_map import CLUTTER, EVAL_WAYPOINT, RUG, WAYPOINTS, HomeMap  # noqa: E402
+from caremate_ros2.core.home_map import EVAL_WAYPOINT, GAZEBO_WAYPOINTS, RUG, HomeMap  # noqa: E402
 from caremate_ros2.core.motion_model import (  # noqa: E402
     corrupt_odometry,
     decompose,
@@ -52,14 +52,30 @@ def save(fig, name: str):
 
 
 def eval_pose():
-    for s in build_route(0.05):
+    for s in build_route(0.05, GAZEBO_WAYPOINTS):
         if s.label == f"pause:{EVAL_WAYPOINT}":
             return np.array([s.x, s.y, s.th])
     raise RuntimeError("eval pose not found")
 
 
+def geometric_hit(home, pose, spec: LidarSpec):
+    """Range to the first occupied cell. No ranging noise, so a drawn ray cannot cross a wall."""
+    x, y, th = pose
+    ang = th + spec.angles
+    r = np.arange(0.005, spec.range_max, 0.005)
+    px = x + r[None, :] * np.cos(ang)[:, None]
+    py = y + r[None, :] * np.sin(ang)[:, None]
+    inside = home.inside(px, py)
+    i, j = home.ij(px, py)
+    hit = (home.world[i, j] > 0) | ~inside
+    has = hit.any(1)
+    first = np.where(has, hit.argmax(1), len(r) - 1)
+    dist = np.maximum(r[first] - 0.01, 0.01)
+    return dist, has
+
+
 def propagate_dead_reckoning(n_particles: int, rng):
-    steps = build_route(0.06)
+    steps = build_route(0.06, GAZEBO_WAYPOINTS)
     xy = np.array([[s.x, s.y] for s in steps])
     dist = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(xy, axis=0).T))])
     T, hist, odom_hist = len(steps), np.empty((len(steps), n_particles, 3)), []
@@ -94,41 +110,21 @@ def main():
     field = LikelihoodField(home_clear.stored, home_clear.res)
     steps, hist, err, dist, on_rug, rlen = propagate_dead_reckoning(400, rng)
 
-    # Fig 1
-    fig, ax = plt.subplots(figsize=(5.6, 4.2))
-    ax.imshow(home_clear.stored, origin="lower", cmap="Greys", vmin=0, vmax=1,
-              extent=home_clear.extent())
-    route_x = [w[1] for w in WAYPOINTS]
-    route_y = [w[2] for w in WAYPOINTS]
-    ax.plot(route_x, route_y, "-", color=C_TRUTH, lw=2, label="Medication round")
-    ax.scatter(route_x, route_y, s=20, c=C_A, zorder=3)
-    ax.set_title("Fig 1  Assisted-living flat and medication route")
-    ax.set_xlabel("x [m]"); ax.set_ylabel("y [m]")
-    ax.legend(loc="upper left", fontsize=8)
-    save(fig, "fig1_map_route.png")
-
-    # Fig 2
-    fig, ax = plt.subplots(figsize=(5.6, 4.2))
-    ax.imshow(home_clear.stored, origin="lower", cmap="Greys", vmin=0, vmax=1,
-              extent=home_clear.extent(), alpha=0.85)
-    ax.add_patch(plt.Rectangle((RUG[0], RUG[1]), RUG[2] - RUG[0], RUG[3] - RUG[1],
-                               facecolor=C_B, alpha=0.12, edgecolor=C_B, ls=":"))
-    for k in range(0, hist.shape[1], 4):
-        ax.plot(hist[:, k, 0], hist[:, k, 1], color=C_A, lw=0.35, alpha=0.2)
-    ax.plot([s.x for s in steps], [s.y for s in steps], color=C_TRUTH, lw=2)
-    ax.set_title("Fig 2  M2 sampled belief (400 particles)")
-    save(fig, "fig2_motion_dispersion.png")
-
-    # Fig 3
+    # Fig 3 — error against distance. The route itself is the Gazebo loop, not a second map.
     fig, ax = plt.subplots(figsize=(5.6, 2.6))
     lo, md, hi = np.percentile(err, 5, 1), err.mean(1), np.percentile(err, 95, 1)
     ax.fill_between(dist, lo, hi, color=C_A, alpha=0.16)
     ax.plot(dist, md, color=C_A, lw=2)
-    if on_rug.any():
-        ax.axvspan(dist[on_rug][0], dist[on_rug][-1], color=C_B, alpha=0.1)
-    ax.set_xlabel("distance travelled [m]")
+    idx = np.flatnonzero(on_rug)
+    if len(idx):
+        cuts = np.where(np.diff(idx) > 1)[0]
+        starts = np.r_[idx[0], idx[cuts + 1]]
+        ends = np.r_[idx[cuts], idx[-1]]
+        for a, b in zip(starts, ends):
+            ax.axvspan(dist[a], dist[b], color=C_B, alpha=0.12, lw=0)
+    ax.set_xlabel("distance along the yellow loop [m]")
     ax.set_ylabel("position error [m]")
-    ax.set_title("Fig 3  Dead-reckoning error (rug shaded)")
+    ax.set_title("Dead reckoning, 400 particles")
     save(fig, "fig3_error_growth.png")
     mean_err, p95 = float(md[-1]), float(hi[-1])
 
@@ -142,7 +138,10 @@ def main():
     pb = field.beam_probs(pose[None], zb[mask], spec.angles[mask])[0]
     hurt = pb < 0.5 * pa
     metrics = {
-        "pairing": "M2 odometry + S2 likelihood field (ROS 2 + RViz)",
+        "pairing": "M2 odometry + S2 likelihood field",
+        "loop": "gazebo yellow loop",
+        "eval_pose_m": [round(float(pose[0]), 2), round(float(pose[1]), 2)],
+        "mean_cell_dist_m": round(float(home_clear.free_distance("stored").mean()), 2),
         "round_length_m": round(rlen, 2),
         "odometry": {"mean_err_m": round(mean_err, 3), "p95_err_m": round(p95, 3),
                      "pct_of_distance": round(mean_err / rlen * 100, 2)},
@@ -156,24 +155,43 @@ def main():
         },
     }
 
-    # Fig 4
-    fig, axes = plt.subplots(1, 2, figsize=(7.8, 3.2), sharey=True)
-    for ax, (hm, scan, title, col) in zip(
+    # Fig 4 — geometric hits only. Walls are painted after the rays so a beam cannot be seen inside a wall.
+    fig, axes = plt.subplots(1, 2, figsize=(7.8, 3.35), sharey=True)
+    for ax, (hm, title, col) in zip(
             axes,
-            [(clear, za, "A clear", C_A), (obst, zb, "B obstructed", C_B)]):
-        ax.imshow(hm.world, origin="lower", cmap="Greys", vmin=0, vmax=1, extent=hm.extent())
+            [(clear, "A  installed map", C_A), (obst, "B  four objects absent from the map", C_B)]):
+        ax.set_xlim(0, hm.width_m)
+        ax.set_ylim(0, hm.height_m)
+        ax.set_aspect("equal")
+        dist_hit, has = geometric_hit(hm, pose, spec)
+        ang = pose[2] + spec.angles
+        crossed = 0
+        for k in np.where(has)[0]:
+            ex = pose[0] + dist_hit[k] * np.cos(ang[k])
+            ey = pose[1] + dist_hit[k] * np.sin(ang[k])
+            sample = np.arange(0.02, max(dist_hit[k] - 0.02, 0.021), 0.01)
+            sx = pose[0] + sample * np.cos(ang[k])
+            sy = pose[1] + sample * np.sin(ang[k])
+            ii, jj = hm.ij(sx, sy)
+            if (hm.world[ii, jj] > 0).any():
+                crossed += 1
+            ax.plot([pose[0], ex], [pose[1], ey], color=col, lw=0.35, alpha=0.55,
+                    zorder=2, solid_capstyle="butt")
+        if crossed:
+            raise RuntimeError(f"{title}: {crossed} rays cross an occupied cell")
+        occupied = np.ma.masked_where(hm.world == 0, hm.world.astype(float))
+        ax.imshow(occupied, origin="lower", cmap="Greys", vmin=0, vmax=1,
+                  extent=hm.extent(), zorder=3, interpolation="nearest")
         extra = (hm.world.astype(int) - hm.stored.astype(int)) > 0
         if extra.any():
             overlay = np.zeros((*extra.shape, 4))
-            overlay[extra] = (0.96, 0.45, 0.15, 0.85)
-            ax.imshow(overlay, origin="lower", extent=hm.extent())
-        a = pose[2] + spec.angles[mask]
-        ex = pose[0] + scan[mask] * np.cos(a)
-        ey = pose[1] + scan[mask] * np.sin(a)
-        for i in range(len(ex)):
-            ax.plot([pose[0], ex[i]], [pose[1], ey[i]], color=col, lw=0.35, alpha=0.35)
-        ax.scatter([pose[0]], [pose[1]], s=40, facecolors="white", edgecolors=C_TRUTH)
+            overlay[extra] = (0.96, 0.45, 0.15, 1.0)
+            ax.imshow(overlay, origin="lower", extent=hm.extent(), zorder=4, interpolation="nearest")
+        ax.scatter([pose[0]], [pose[1]], s=36, facecolors="white", edgecolors=C_TRUTH,
+                   linewidths=0.8, zorder=5)
         ax.set_title(title)
+        ax.set_xlabel("x [m]")
+    axes[0].set_ylabel("y [m]")
     save(fig, "fig4_scan_scenarios.png")
 
     # Fig 5
@@ -184,7 +202,7 @@ def main():
     ax.set_yscale("log")
     ax.set_xlabel("bearing [deg]")
     ax.set_ylabel("normalised agreement")
-    ax.set_title("Fig 5  Per-beam agreement")
+    ax.set_title("Per-beam agreement with the installed map")
     ax.legend(fontsize=8)
     save(fig, "fig5_per_beam.png")
 
@@ -233,13 +251,16 @@ def main():
         "beam_ms": round(t_bm * 1e3, 1),
         "slowdown_x": round(t_bm / t_lf, 1),
     }
+    lf_ms = round(t_lf * 1e3, 1)
+    bm_ms = round(t_bm * 1e3, 1)
     fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.8))
-    for ax, S, name, ms in [(axes[0], slf, "S2 likelihood field", t_lf * 1e3),
-                            (axes[1], sbm, "S1 beam model", t_bm * 1e3)]:
+    for ax, S, name, ms in [(axes[0], slf, "S2 likelihood field", lf_ms),
+                            (axes[1], sbm, "S1 beam model", bm_ms)]:
         Z = (S - S.min()) / (S.max() - S.min())
         ax.imshow(Z, origin="lower", extent=[GX[0], GX[-1], GY[0], GY[-1]], cmap="Blues", aspect="equal")
         ax.scatter([pose[0]], [pose[1]], marker="+", c=C_B)
-        ax.set_title(f"{name}\n{ms:.0f} ms")
+        ax.set_xlabel("x [m]")
+        ax.set_title(f"{name}\n{ms:.1f} ms")
     save(fig, "fig6_surface_comparison.png")
 
     # Fig 7 simple particle weighting at eval pose
@@ -275,7 +296,7 @@ def main():
         ax.scatter(prior[keep, 0], prior[keep, 1], s=200 * w[keep], c=col, alpha=0.6)
         ax.scatter(*mu, marker="X", c=col, s=80, edgecolors="white")
         ax.scatter([pose[0]], [pose[1]], marker="+", c=C_TRUTH, s=90)
-        ax.set_title(f"{tag}\nN_eff {neff:.0f}/{N}, err {err*100:.1f} cm")
+        ax.set_title(f"{tag}\nN_eff {neff:.1f} / {N}, error {err*100:.1f} cm")
         ax.set_aspect("equal")
     save(fig, "fig7_particle_weighting.png")
 
