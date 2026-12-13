@@ -19,7 +19,7 @@ figure { margin: 0.8mm 0 1.2mm 0; page-break-inside: avoid; text-align: center; 
 figure img { width: 100%; }
 figcaption { font-family: Helvetica, sans-serif; font-size: 6.7pt; color: #555; text-align: left; }
 .row { display: flex; gap: 3mm; }
-.c55 { width: 55%; } .c45 { width: 45%; } .c50 { width: 50%; } .c48 { width: 48%; } .c52 { width: 52%; }
+.c55 { width: 55%; } .c45 { width: 45%; } .c50 { width: 50%; } .c48 { width: 48%; } .c52 { width: 52%; } .c33 { width: 33%; }
 .page-break { page-break-before: always; }
 .small { font-size: 7pt; color: #555; }
 .key { font-family: Helvetica, sans-serif; font-weight: bold; }
@@ -121,11 +121,18 @@ beams flatten weights; accuracy worsens while spread looks healthy — wrong but
 <div class="c52">
 <figure><img src="figures/fig7_particle_weighting.png" alt="pf">
 <figcaption><b>Fig. 7</b> Same prior weighted by scan A vs B.</figcaption></figure>
-<p class="small"><b>ROS 2 demo.</b> Package <code>caremate_ros2</code> publishes <code>/map</code>, <code>/scan</code>,
-<code>/particles</code>, <code>/caremate/scan_eval</code>. Launch: <code>ros2 launch caremate_ros2 caremate_assignment.launch.py</code>.
-Append an RViz screenshot from the BITS Jazzy VM here before submission.</p>
-<p class="small"><i>RViz screenshot placeholder — Fig. 8 (add after lab run).</i></p>
+<p class="small"><b>ROS 2 + RViz</b> (BITS Jazzy VM). Launch:
+<code>ros2 launch caremate_ros2 caremate_assignment.launch.py scenario:=obstructed</code>.
+Numbers in the table are from the same models (seed 528), not overlaid on the live view.</p>
 </div>
+</div>
+<div class="row">
+<div class="c33"><figure><img src="figures/fig8a_rviz_kitchen_crop.jpg" alt="kitchen">
+<figcaption><b>Fig. 8a</b> Kitchen stop.</figcaption></figure></div>
+<div class="c33"><figure><img src="figures/fig8b_rviz_recliner_crop.jpg" alt="recliner">
+<figcaption><b>Fig. 8b</b> Recliner hand-over.</figcaption></figure></div>
+<div class="c33"><figure><img src="figures/fig8c_rviz_dock_crop.jpg" alt="dock">
+<figcaption><b>Fig. 8c</b> Return toward dock.</figcaption></figure></div>
 </div>
 
 <h2>3. Workplace Evaluation</h2>
