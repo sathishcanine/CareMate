@@ -332,7 +332,7 @@
 
     <model name="wp_3_kitchen_in">
       <static>true</static>
-      <pose>6.8500 2.7000 0.0300 0 0 0.0000</pose>
+      <pose>6.7000 2.7500 0.0300 0 0 0.0000</pose>
       <link name="link">
         <visual name="v">
           <geometry><box><size>0.1600 0.1600 0.0300</size></box></geometry>
@@ -343,7 +343,7 @@
 
     <model name="wp_4_kitchen_counter">
       <static>true</static>
-      <pose>7.4000 2.4500 0.0300 0 0 0.0000</pose>
+      <pose>7.1000 2.5200 0.0300 0 0 0.0000</pose>
       <link name="link">
         <visual name="v">
           <geometry><box><size>0.1600 0.1600 0.0300</size></box></geometry>
@@ -354,7 +354,7 @@
 
     <model name="wp_5_kitchen_south">
       <static>true</static>
-      <pose>7.1500 2.2800 0.0300 0 0 0.0000</pose>
+      <pose>6.8500 2.2800 0.0300 0 0 0.0000</pose>
       <link name="link">
         <visual name="v">
           <geometry><box><size>0.1600 0.1600 0.0300</size></box></geometry>
@@ -431,10 +431,10 @@
 
     <model name="route_seg_2">
       <static>true</static>
-      <pose>6.1750 2.9100 0.0250 0 0 -0.3016</pose>
+      <pose>6.1000 2.9350 0.0250 0 0 -0.2991</pose>
       <link name="link">
         <visual name="v">
-          <geometry><box><size>1.4138 0.0700 0.0200</size></box></geometry>
+          <geometry><box><size>1.2557 0.0700 0.0200</size></box></geometry>
           <material><ambient>0.95 0.82 0.12 1</ambient><diffuse>0.95 0.82 0.12 1</diffuse></material>
         </visual>
       </link>
@@ -442,10 +442,10 @@
 
     <model name="route_seg_3">
       <static>true</static>
-      <pose>7.1250 2.5750 0.0250 0 0 -0.4266</pose>
+      <pose>6.9000 2.6350 0.0250 0 0 -0.5218</pose>
       <link name="link">
         <visual name="v">
-          <geometry><box><size>0.6042 0.0700 0.0200</size></box></geometry>
+          <geometry><box><size>0.4614 0.0700 0.0200</size></box></geometry>
           <material><ambient>0.95 0.82 0.12 1</ambient><diffuse>0.95 0.82 0.12 1</diffuse></material>
         </visual>
       </link>
@@ -453,10 +453,10 @@
 
     <model name="route_seg_4">
       <static>true</static>
-      <pose>7.2750 2.3650 0.0250 0 0 -2.5444</pose>
+      <pose>6.9750 2.4000 0.0250 0 0 -2.3766</pose>
       <link name="link">
         <visual name="v">
-          <geometry><box><size>0.3023 0.0700 0.0200</size></box></geometry>
+          <geometry><box><size>0.3466 0.0700 0.0200</size></box></geometry>
           <material><ambient>0.95 0.82 0.12 1</ambient><diffuse>0.95 0.82 0.12 1</diffuse></material>
         </visual>
       </link>
@@ -464,10 +464,10 @@
 
     <model name="route_seg_5">
       <static>true</static>
-      <pose>6.1750 2.2800 0.0250 0 0 3.1416</pose>
+      <pose>6.0250 2.2800 0.0250 0 0 3.1416</pose>
       <link name="link">
         <visual name="v">
-          <geometry><box><size>1.9500 0.0700 0.0200</size></box></geometry>
+          <geometry><box><size>1.6500 0.0700 0.0200</size></box></geometry>
           <material><ambient>0.95 0.82 0.12 1</ambient><diffuse>0.95 0.82 0.12 1</diffuse></material>
         </visual>
       </link>
