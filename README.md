@@ -77,6 +77,18 @@ source install/setup.bash
 ros2 launch caremate_ros2 caremate_gazebo.launch.py scenario:=obstructed
 ```
 
+You should see a **sage/white CareMate** at the dock plus a **yellow medication-round line** on the floor. If the Entity Tree has walls but no `caremate_robot`, the old world is still loaded — rebuild after `git pull` (see below).
+
+**Sim looks frozen (RTF 0.00%):** click the **Play** triangle at the bottom-left of Gazebo. Until that is pressed the robot will not move.
+
+**Rotate the camera on BITS web RDP** (middle-mouse orbit usually does not work):
+
+1. Hold **Shift** and **left-drag** in the 3D view to orbit.
+2. **Scroll** to zoom; **Ctrl + left-drag** (or right-drag) to pan.
+3. Or click the **camera** icon in the left toolbar, then drag.
+4. Click `caremate_robot` in the Entity Tree, then press **F** to frame it.
+5. Easier: use the **RViz** window that this launch also opens — left-drag rotates there.
+
 | Topic | Role |
 |-------|------|
 | `/cmd_vel` | Route driver → Gazebo diff-drive |
@@ -84,7 +96,7 @@ ros2 launch caremate_ros2 caremate_gazebo.launch.py scenario:=obstructed
 | `/scan` | Gazebo LiDAR |
 | `/caremate/gz_metrics` | S2 likelihood on live scans vs stored map |
 
-If `/scan` is empty, edit `models/caremate_robot/model.sdf` and change `type="gpu_lidar"` to `type="lidar"`, then rebuild.
+LiDAR is CPU `type="lidar"` (more reliable on the lab VM than `gpu_lidar`).
 
 Checkout: `git checkout gazebo-v2` then `git pull`. Stay on `main` for the submitted RViz demo.
 

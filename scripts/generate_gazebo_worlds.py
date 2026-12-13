@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Write Gazebo Harmonic world SDFs from the same layout as home_map.py."""
+import math
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -16,10 +18,44 @@ from caremate_ros2.core.home_map import (  # noqa: E402
     WALL_HEIGHT,
     FURNITURE_HEIGHT,
     CLUTTER_HEIGHT,
+    WAYPOINTS,
     WIDTH_M,
 )
 
 OUT = os.path.join(ROOT, "ros2_ws", "src", "caremate_ros2", "worlds")
+
+
+def _visual_marker(name, x, y, yaw, sx, sy, sz, z, rgba):
+    """Floor marker with no collision so the robot can drive over it."""
+    return f"""    <model name="{name}">
+      <static>true</static>
+      <pose>{x:.4f} {y:.4f} {z:.4f} 0 0 {yaw:.4f}</pose>
+      <link name="link">
+        <visual name="v">
+          <geometry><box><size>{sx:.4f} {sy:.4f} {sz:.4f}</size></box></geometry>
+          <material><ambient>{rgba}</ambient><diffuse>{rgba}</diffuse></material>
+        </visual>
+      </link>
+    </model>
+"""
+
+
+def _robot_inline() -> str:
+    path = os.path.join(ROOT, "ros2_ws", "src", "caremate_ros2",
+                        "models", "caremate_robot", "model.sdf")
+    with open(path, encoding="utf-8") as f:
+        txt = f.read()
+    m = re.search(r"<model name=\"caremate_robot\">.*</model>", txt, re.S)
+    if not m:
+        raise RuntimeError("caremate_robot model.sdf has no <model>")
+    body = m.group(0)
+    body = re.sub(
+        r"<pose>0 0 0\.09 0 0 0</pose>",
+        "<pose>1.45 3.75 0.16 0 0 -0.15</pose>",
+        body,
+        count=1,
+    )
+    return "    " + body.replace("\n", "\n    ") + "\n"
 
 
 def _box(name, x0, y0, x1, y1, h, rgba, z0=0.0):
@@ -50,6 +86,7 @@ def world_sdf(scenario: str) -> str:
         "  <plugin filename='gz-sim-sensors-system' name='gz::sim::systems::Sensors'>",
         "    <render_engine>ogre2</render_engine>",
         "  </plugin>",
+        "  <gui><camera_pose>9 -7 8 0 0.5 2.3</camera_pose></gui>",
         "  <light type='directional' name='sun'><pose>4 3 10 0.1 0.2 0</pose>",
         "    <diffuse>1 1 1 1</diffuse><specular>0.4 0.4 0.4 1</specular></light>",
         f"""  <model name="floor">
@@ -81,6 +118,22 @@ def world_sdf(scenario: str) -> str:
         for name, (x0, y0, x1, y1) in CLUTTER.items():
             safe = "".join(c if c.isalnum() or c == "_" else "_" for c in name)
             parts.append(_box(f"clutter_{safe}", x0, y0, x1, y1, CLUTTER_HEIGHT, clut))
+    yellow = "0.95 0.82 0.12 1"
+    for i, (name, x, y) in enumerate(WAYPOINTS):
+        parts.append(_visual_marker(
+            f"wp_{i}_{name.replace(' ', '_')}", x, y, 0.0,
+            0.16, 0.16, 0.03, 0.03, yellow))
+    for i in range(len(WAYPOINTS) - 1):
+        _, x0, y0 = WAYPOINTS[i]
+        _, x1, y1 = WAYPOINTS[i + 1]
+        dx, dy = x1 - x0, y1 - y0
+        length = math.hypot(dx, dy)
+        if length < 0.05:
+            continue
+        parts.append(_visual_marker(
+            f"route_seg_{i}", (x0 + x1) / 2.0, (y0 + y1) / 2.0,
+            math.atan2(dy, dx), length, 0.05, 0.02, 0.025, yellow))
+    parts.append(_robot_inline())
     parts.append("</world></sdf>\n")
     return "\n".join(parts)
 

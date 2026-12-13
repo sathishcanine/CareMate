@@ -15,7 +15,6 @@ def _setup(context, *args, **kwargs):
     if scenario not in ("clear", "obstructed"):
         scenario = "obstructed"
     world = os.path.join(pkg, "worlds", f"caremate_{scenario}.sdf")
-    robot_sdf = os.path.join(pkg, "models", "caremate_robot", "model.sdf")
     rviz_cfg = os.path.join(pkg, "rviz", "caremate_gazebo.rviz")
     gz_launch = os.path.join(
         get_package_share_directory("ros_gz_sim"), "launch", "gz_sim.launch.py")
@@ -23,17 +22,6 @@ def _setup(context, *args, **kwargs):
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(gz_launch),
             launch_arguments={"gz_args": f"-r -v 1 {world}"}.items(),
-        ),
-        Node(
-            package="ros_gz_sim",
-            executable="create",
-            output="screen",
-            arguments=[
-                "-name", "caremate_robot",
-                "-file", robot_sdf,
-                "-x", "1.45", "-y", "3.75", "-z", "0.12",
-                "-Y", "-0.15",
-            ],
         ),
         Node(
             package="ros_gz_bridge",
@@ -64,8 +52,10 @@ def _setup(context, *args, **kwargs):
 def generate_launch_description():
     pkg = get_package_share_directory("caremate_ros2")
     models = os.path.join(pkg, "models")
+    existing = os.environ.get("GZ_SIM_RESOURCE_PATH", "")
+    gz_path = models if not existing else f"{models}:{existing}"
     return LaunchDescription([
         DeclareLaunchArgument("scenario", default_value="obstructed"),
-        SetEnvironmentVariable("GZ_SIM_RESOURCE_PATH", models),
+        SetEnvironmentVariable("GZ_SIM_RESOURCE_PATH", gz_path),
         OpaqueFunction(function=_setup),
     ])

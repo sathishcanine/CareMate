@@ -101,7 +101,7 @@
         <material><ambient>0.1 0.1 0.12 1</ambient></material>
       </visual>
       <!-- CPU lidar: more reliable on BITS VMs than gpu_lidar -->
-      <sensor name="lidar" type="gpu_lidar">
+      <sensor name="lidar" type="lidar">
         <always_on>true</always_on>
         <update_rate>10</update_rate>
         <visualize>true</visualize>

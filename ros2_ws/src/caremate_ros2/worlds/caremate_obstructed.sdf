@@ -7,6 +7,7 @@
   <plugin filename='gz-sim-sensors-system' name='gz::sim::systems::Sensors'>
     <render_engine>ogre2</render_engine>
   </plugin>
+  <gui><camera_pose>9 -7 8 0 0.5 2.3</camera_pose></gui>
   <light type='directional' name='sun'><pose>4 3 10 0.1 0.2 0</pose>
     <diffuse>1 1 1 1</diffuse><specular>0.4 0.4 0.4 1</specular></light>
   <model name="floor">
@@ -343,5 +344,291 @@
         </visual>
       </link>
     </model>
+
+    <model name="wp_0_dock">
+      <static>true</static>
+      <pose>1.4500 3.7500 0.0300 0 0 0.0000</pose>
+      <link name="link">
+        <visual name="v">
+          <geometry><box><size>0.1600 0.1600 0.0300</size></box></geometry>
+          <material><ambient>0.95 0.82 0.12 1</ambient><diffuse>0.95 0.82 0.12 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="wp_1_living_room">
+      <static>true</static>
+      <pose>4.6000 3.3000 0.0300 0 0 0.0000</pose>
+      <link name="link">
+        <visual name="v">
+          <geometry><box><size>0.1600 0.1600 0.0300</size></box></geometry>
+          <material><ambient>0.95 0.82 0.12 1</ambient><diffuse>0.95 0.82 0.12 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="wp_2_kitchen_counter">
+      <static>true</static>
+      <pose>7.6000 1.6000 0.0300 0 0 0.0000</pose>
+      <link name="link">
+        <visual name="v">
+          <geometry><box><size>0.1600 0.1600 0.0300</size></box></geometry>
+          <material><ambient>0.95 0.82 0.12 1</ambient><diffuse>0.95 0.82 0.12 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="wp_3_hallway_turn">
+      <static>true</static>
+      <pose>5.2000 2.6000 0.0300 0 0 0.0000</pose>
+      <link name="link">
+        <visual name="v">
+          <geometry><box><size>0.1600 0.1600 0.0300</size></box></geometry>
+          <material><ambient>0.95 0.82 0.12 1</ambient><diffuse>0.95 0.82 0.12 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="wp_4_recliner">
+      <static>true</static>
+      <pose>3.5500 1.6000 0.0300 0 0 0.0000</pose>
+      <link name="link">
+        <visual name="v">
+          <geometry><box><size>0.1600 0.1600 0.0300</size></box></geometry>
+          <material><ambient>0.95 0.82 0.12 1</ambient><diffuse>0.95 0.82 0.12 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="wp_5_return">
+      <static>true</static>
+      <pose>2.6000 3.3000 0.0300 0 0 0.0000</pose>
+      <link name="link">
+        <visual name="v">
+          <geometry><box><size>0.1600 0.1600 0.0300</size></box></geometry>
+          <material><ambient>0.95 0.82 0.12 1</ambient><diffuse>0.95 0.82 0.12 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="wp_6_dock">
+      <static>true</static>
+      <pose>1.4500 3.7500 0.0300 0 0 0.0000</pose>
+      <link name="link">
+        <visual name="v">
+          <geometry><box><size>0.1600 0.1600 0.0300</size></box></geometry>
+          <material><ambient>0.95 0.82 0.12 1</ambient><diffuse>0.95 0.82 0.12 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="route_seg_0">
+      <static>true</static>
+      <pose>3.0250 3.5250 0.0250 0 0 -0.1419</pose>
+      <link name="link">
+        <visual name="v">
+          <geometry><box><size>3.1820 0.0500 0.0200</size></box></geometry>
+          <material><ambient>0.95 0.82 0.12 1</ambient><diffuse>0.95 0.82 0.12 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="route_seg_1">
+      <static>true</static>
+      <pose>6.1000 2.4500 0.0250 0 0 -0.5155</pose>
+      <link name="link">
+        <visual name="v">
+          <geometry><box><size>3.4482 0.0500 0.0200</size></box></geometry>
+          <material><ambient>0.95 0.82 0.12 1</ambient><diffuse>0.95 0.82 0.12 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="route_seg_2">
+      <static>true</static>
+      <pose>6.4000 2.1000 0.0250 0 0 2.7468</pose>
+      <link name="link">
+        <visual name="v">
+          <geometry><box><size>2.6000 0.0500 0.0200</size></box></geometry>
+          <material><ambient>0.95 0.82 0.12 1</ambient><diffuse>0.95 0.82 0.12 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="route_seg_3">
+      <static>true</static>
+      <pose>4.3750 2.1000 0.0250 0 0 -2.5967</pose>
+      <link name="link">
+        <visual name="v">
+          <geometry><box><size>1.9294 0.0500 0.0200</size></box></geometry>
+          <material><ambient>0.95 0.82 0.12 1</ambient><diffuse>0.95 0.82 0.12 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="route_seg_4">
+      <static>true</static>
+      <pose>3.0750 2.4500 0.0250 0 0 2.0804</pose>
+      <link name="link">
+        <visual name="v">
+          <geometry><box><size>1.9474 0.0500 0.0200</size></box></geometry>
+          <material><ambient>0.95 0.82 0.12 1</ambient><diffuse>0.95 0.82 0.12 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="route_seg_5">
+      <static>true</static>
+      <pose>2.0250 3.5250 0.0250 0 0 2.7686</pose>
+      <link name="link">
+        <visual name="v">
+          <geometry><box><size>1.2349 0.0500 0.0200</size></box></geometry>
+          <material><ambient>0.95 0.82 0.12 1</ambient><diffuse>0.95 0.82 0.12 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="caremate_robot">
+        <pose>1.45 3.75 0.16 0 0 -0.15</pose>
+        <link name="base_link">
+          <inertial>
+            <mass>30</mass>
+            <inertia>
+              <ixx>0.8</ixx><iyy>0.9</iyy><izz>1.1</izz>
+              <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+            </inertia>
+          </inertial>
+          <collision name="body_col">
+            <pose>0 0 0.28 0 0 0</pose>
+            <geometry><box><size>0.36 0.28 0.72</size></box></geometry>
+          </collision>
+          <visual name="base">
+            <pose>0 0 0.05 0 0 0</pose>
+            <geometry><cylinder><radius>0.22</radius><length>0.10</length></cylinder></geometry>
+            <material><ambient>0.72 0.78 0.68 1</ambient><diffuse>0.72 0.78 0.68 1</diffuse></material>
+          </visual>
+          <visual name="body">
+            <pose>0 0 0.42 0 0 0</pose>
+            <geometry><box><size>0.34 0.26 0.62</size></box></geometry>
+            <material><ambient>0.97 0.98 0.99 1</ambient><diffuse>0.97 0.98 0.99 1</diffuse></material>
+          </visual>
+          <visual name="screen">
+            <pose>0.16 0 0.78 0 0 0</pose>
+            <geometry><box><size>0.03 0.20 0.14</size></box></geometry>
+            <material><ambient>0.30 0.72 0.95 1</ambient><diffuse>0.30 0.72 0.95 1</diffuse></material>
+          </visual>
+        </link>
+    
+        <link name="left_wheel">
+          <pose>0 0.18 0 1.5708 0 0</pose>
+          <inertial>
+            <mass>1.2</mass>
+            <inertia><ixx>0.003</ixx><iyy>0.003</iyy><izz>0.004</izz>
+              <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+          </inertial>
+          <collision name="c">
+            <geometry><cylinder><radius>0.08</radius><length>0.04</length></cylinder></geometry>
+          </collision>
+          <visual name="v">
+            <geometry><cylinder><radius>0.08</radius><length>0.04</length></cylinder></geometry>
+            <material><ambient>0.15 0.15 0.16 1</ambient></material>
+          </visual>
+        </link>
+        <joint name="left_wheel_joint" type="revolute">
+          <parent>base_link</parent>
+          <child>left_wheel</child>
+          <axis><xyz>0 0 1</xyz></axis>
+        </joint>
+    
+        <link name="right_wheel">
+          <pose>0 -0.18 0 1.5708 0 0</pose>
+          <inertial>
+            <mass>1.2</mass>
+            <inertia><ixx>0.003</ixx><iyy>0.003</iyy><izz>0.004</izz>
+              <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+          </inertial>
+          <collision name="c">
+            <geometry><cylinder><radius>0.08</radius><length>0.04</length></cylinder></geometry>
+          </collision>
+          <visual name="v">
+            <geometry><cylinder><radius>0.08</radius><length>0.04</length></cylinder></geometry>
+            <material><ambient>0.15 0.15 0.16 1</ambient></material>
+          </visual>
+        </link>
+        <joint name="right_wheel_joint" type="revolute">
+          <parent>base_link</parent>
+          <child>right_wheel</child>
+          <axis><xyz>0 0 1</xyz></axis>
+        </joint>
+    
+        <link name="caster">
+          <pose>-0.12 0 0.02 0 0 0</pose>
+          <inertial>
+            <mass>0.3</mass>
+            <inertia><ixx>0.0002</ixx><iyy>0.0002</iyy><izz>0.0002</izz>
+              <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+          </inertial>
+          <collision name="c"><geometry><sphere><radius>0.04</radius></sphere></geometry></collision>
+          <visual name="v"><geometry><sphere><radius>0.04</radius></sphere></geometry>
+            <material><ambient>0.3 0.3 0.32 1</ambient></material></visual>
+        </link>
+        <joint name="caster_joint" type="ball">
+          <parent>base_link</parent>
+          <child>caster</child>
+        </joint>
+    
+        <link name="laser_link">
+          <pose>0.10 0 0.16 0 0 0</pose>
+          <inertial>
+            <mass>0.05</mass>
+            <inertia><ixx>0.0001</ixx><iyy>0.0001</iyy><izz>0.0001</izz>
+              <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+          </inertial>
+          <visual name="v">
+            <geometry><cylinder><radius>0.04</radius><length>0.04</length></cylinder></geometry>
+            <material><ambient>0.1 0.1 0.12 1</ambient></material>
+          </visual>
+          <!-- CPU lidar: more reliable on BITS VMs than gpu_lidar -->
+          <sensor name="lidar" type="lidar">
+            <always_on>true</always_on>
+            <update_rate>10</update_rate>
+            <visualize>true</visualize>
+            <topic>scan</topic>
+            <gz_frame_id>laser_link</gz_frame_id>
+            <ray>
+              <scan>
+                <horizontal>
+                  <samples>180</samples>
+                  <resolution>1</resolution>
+                  <min_angle>-2.35619449</min_angle>
+                  <max_angle>2.35619449</max_angle>
+                </horizontal>
+              </scan>
+              <range>
+                <min>0.08</min>
+                <max>8.0</max>
+                <resolution>0.01</resolution>
+              </range>
+            </ray>
+          </sensor>
+        </link>
+        <joint name="laser_joint" type="fixed">
+          <parent>base_link</parent>
+          <child>laser_link</child>
+        </joint>
+    
+        <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
+          <left_joint>left_wheel_joint</left_joint>
+          <right_joint>right_wheel_joint</right_joint>
+          <wheel_separation>0.36</wheel_separation>
+          <wheel_radius>0.08</wheel_radius>
+          <odom_publish_frequency>20</odom_publish_frequency>
+          <topic>cmd_vel</topic>
+          <odom_topic>odom</odom_topic>
+          <tf_topic>tf</tf_topic>
+          <frame_id>odom</frame_id>
+          <child_frame_id>base_link</child_frame_id>
+        </plugin>
+      </model>
 
 </world></sdf>
